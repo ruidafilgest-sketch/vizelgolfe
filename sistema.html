@@ -188,6 +188,7 @@ details:not(.cx *){background:var(--navy2);border:1px solid var(--border);border
 <h2>1 · O que queres fazer?</h2>
 <div class="grid">
   <div class="gcard" data-ir="torneios"><i>🏌️</i><b>Fazer um torneio</b><small>Criar, inscrever, imprimir protocolos e lançar resultados.</small></div>
+  <div class="gcard" data-ir="taca"><i>🥇</i><b>Taça de Vizela</b><small>Apuramento, quadro e eliminatórias (matchplay). Fica guardada no sistema.</small></div>
   <div class="gcard" data-ir="camp"><i>🏆</i><b>Campeonato</b><small>Jornadas, bónus, desempates, ajustes, provas e classificações.</small></div>
   <div class="gcard" data-ir="nac"><i>🇵🇹</i><b>Nacional</b><small>Ver e atualizar os resultados dos campeonatos nacionais.</small></div>
   <div class="gcard" data-ir="ecras"><i>📺</i><b>TV e links dos atletas</b><small>O que se projeta, torneios publicados e links.</small></div>
@@ -252,6 +253,7 @@ details:not(.cx *){background:var(--navy2);border:1px solid var(--border);border
 </div></section>
 <section id="sec-camp"><div class="wrap" id="camp-wrap"></div></section>
 <section id="sec-torneios" class="full"></section>
+<section id="sec-taca" class="full"></section>
 <section id="sec-nac"><div class="wrap" id="nac-wrap"></div></section>
 <section id="sec-ecras"><div class="wrap" id="ecras-wrap"></div></section>
 <section id="sec-atletas"><div class="wrap" id="atl-wrap"></div></section>
@@ -787,7 +789,7 @@ let toastT=null;
 function toast(m,err){const t=$('toast');t.textContent=m;t.className='toast'+(err?' err':'');t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',4200)}
 
 /* ---------- estado e guardar automático ---------- */
-let D=null,NAC=null,CTRL=null,TORN={},DEXISTE=false;
+let D=null,NAC=null,CTRL=null,TORN={},DEXISTE=false,TACA=null;
 const ST={sujo:false,aGuardar:false,erro:null,v:0,tm:null};
 const rankingEpoca=()=>M.rankingAnual(D,undefined,{ano:M.epocaAtual(D)});
 const dadosEpoca=()=>({...D,provas:M.provasDaEpoca(D,M.epocaAtual(D))});
@@ -816,18 +818,19 @@ function abrir(){ABERTO=true;$('login').style.display='none';$('app').style.disp
   montarNav();ouvir();irHash();renderEstado()}
 
 /* ---------- ligação aos dados ---------- */
-const ctrlPadrao=()=>({fonte:'camp',camp:{prova:'__anual__',vista:'geral'},livre:{id:''},nacional:{chave:'atual'},categoria:'',publicados:[],ocultas:[]});
+const ctrlPadrao=()=>({fonte:'camp',camp:{prova:'__anual__',vista:'geral'},livre:{id:''},nacional:{chave:'atual'},categoria:'',publicados:[],ocultas:[],publicoAtivo:true,tacaPublica:false});
 function ouvir(){
   const falha=e=>{ST.erro='sem ligação à base de dados ('+((e&&e.code)||'erro')+')';renderEstado()};
   onSnapshot(doc(fs,COL,'dados'),s=>{if(ST.sujo||ST.aGuardar)return;const d=s.exists()?s.data():null;if(d&&d._v&&d._v===ST.v)return;D=normalizar(d||dadosVazio());DEXISTE=!!d;iniciarContexto();renderAtual();renderBanner();copiaDiaria()},falha);
   onSnapshot(doc(fs,COL,'nacional'),s=>{NAC=s.exists()?s.data():null;if(SEC==='nac')renderNac();if(SEC==='ecras')renderEcras()},falha);
+  onSnapshot(doc(fs,COL,'taca'),s=>{TACA=s.exists()?s.data():null;if(SEC==='ecras')renderEcras()},()=>{});
   onSnapshot(doc(fs,COL,'tv_controlo'),s=>{CTRL=Object.assign(ctrlPadrao(),s.exists()?s.data():{});CTRL.publicados??=[];CTRL.ocultas??=[];if(SEC==='ecras')renderEcras();avaliarPublicacao()},falha);
   onValue(ref(rt,ROOT),s=>{TORN=s.val()||{};if(SEC==='camp'&&CAMP.tab==='imp'&&CAMP.sub==='jorn')renderImportar();if(SEC==='ecras')renderEcras();avaliarPublicacao()},e=>{});
 }
 async function gravarCtrl(parcial){CTRL=Object.assign(CTRL||ctrlPadrao(),parcial);await setDoc(doc(fs,COL,'tv_controlo'),Object.assign({},clone(CTRL),{atualizadoEm:new Date().toISOString()}))}
 
 /* ---------- navegação ---------- */
-const SECS=[['inicio','🏠','Início'],['camp','🏆','Campeonato'],['torneios','🏌️','Torneios'],['nac','🇵🇹','Nacional'],['ecras','📺','Ecrãs'],['atletas','👥','Atletas'],['stats','📈','Estatísticas'],['regras','📖','Regras'],['copia','💾','Cópia']];
+const SECS=[['inicio','🏠','Início'],['camp','🏆','Campeonato'],['torneios','🏌️','Torneios'],['taca','🥇','Taça'],['nac','🇵🇹','Nacional'],['ecras','📺','Ecrãs'],['atletas','👥','Atletas'],['stats','📈','Estatísticas'],['regras','📖','Regras'],['copia','💾','Cópia']];
 let SEC='inicio';
 function montarNav(){$('nav').innerHTML=SECS.map(([k,i,n])=>'<button data-s="'+k+'"><span class="ic">'+i+'</span><b>'+n+'</b></button>').join('');$('nav').onclick=e=>{const b=e.target.closest('[data-s]');if(b)ir(b.dataset.s)}}
 function ir(s){
@@ -835,6 +838,7 @@ function ir(s){
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
   document.querySelectorAll('main>section').forEach(x=>x.classList.toggle('on',x.id==='sec-'+s));
   if(s==='torneios'&&!$('f-torneios')){const f=document.createElement('iframe');f.id='f-torneios';f.src='sistema-torneios.html';f.title='Torneios';f.allow='clipboard-write; fullscreen';$('sec-torneios').appendChild(f)}
+  if(s==='taca'&&!$('f-taca')){const f=document.createElement('iframe');f.id='f-taca';f.src='taca.html?modo=programa';f.title='Taça de Vizela';f.allow='clipboard-write; fullscreen';$('sec-taca').appendChild(f)}
   renderAtual();try{history.replaceState(null,'','#'+s)}catch(e){}
 }
 function irHash(){const h=(location.hash||'').slice(1);ir(SECS.some(x=>x[0]===h)?h:'inicio')}
@@ -1154,6 +1158,7 @@ const ECR={fonte:null,prova:'__anual__',vista:'geral',nac:'atual',tsel:'',cat:''
 function ecrDeCtrl(){const c=CTRL;ECR.fonte=c.fonte==='livre'||c.fonte==='prova'?'torneios':(c.fonte||'camp');ECR.prova=c.camp?.prova||'__anual__';ECR.vista=String(c.camp?.vista||'geral');ECR.nac=c.nacional?.chave||'atual';ECR.cat=c.categoria||'';ECR.tsel=c.fonte==='livre'?'livre:'+(c.livre?.id||''):(c.fonte==='prova'?'prova:'+c.camp.prova:'');ECR._ini=true}
 function descreverCtrl(c){
   if(c.fonte==='nacional')return'Nacional';
+  if(c.fonte==='taca')return'Taça de Vizela';
   if(c.fonte==='livre'){const p=(c.publicados||[]).find(x=>x.id===c.livre?.id);return'Torneio livre · '+(p?p.nome:(c.livre?.id?'(torneio não publicado)':'(nenhum escolhido)'))}
   if(c.fonte==='prova')return'Torneio · '+c.camp.prova;
   return c.camp?.prova==='__anual__'?'Campeonato de Vizela · Ranking anual':(c.camp?.prova||'')+' · '+(c.camp?.vista==='geral'?'Classificação geral':'Jornada '+c.camp?.vista)}
@@ -1163,17 +1168,22 @@ function renderEcras(){
   const camps=D.provas.filter(p=>p.tipo==='campeonato'),pr=D.provas.find(p=>p.nome===ECR.prova);
   const clube=D.provas.filter(p=>p.tipo!=='campeonato');
   let h='<h2>Ecrãs</h2><div class="al i">📺 <b>Agora na TV:</b> '+esc(descreverCtrl(CTRL))+(CTRL.categoria?' · '+esc(CTRL.categoria):'')+'</div>';
-  h+='<div class="sec-t">1. O que mostrar</div><div class="card"><div class="ctx" style="border:0;padding:0;background:none;margin:0"><div><label>Fonte</label><select id="e-fonte"><option value="camp"'+(ECR.fonte==='camp'?' selected':'')+'>Campeonato</option><option value="nacional"'+(ECR.fonte==='nacional'?' selected':'')+'>Nacional</option><option value="torneios"'+(ECR.fonte==='torneios'?' selected':'')+'>Torneio</option></select></div>';
+  {const on=CTRL.publicoAtivo!==false;
+    h+='<div class="card" style="border-color:'+(on?'rgba(46,204,113,.5)':'rgba(239,68,68,.6)')+'"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:230px"><b style="font-size:1.05rem">🔗 Link público dos resultados: <span style="color:'+(on?'#2ecc71':'#ef4444')+'">'+(on?'LIGADO':'DESLIGADO')+'</span></b><div class="nota" style="margin-top:4px">'+(on?'Quem tiver o link <b>vizelgolfe.net/publico.html</b> vê os resultados (atletas, sócios e TV do projetor).':'O link mostra apenas «Resultados indisponíveis de momento». A TV do projetor também fica sem resultados.')+'</div></div><button class="btn '+(on?'red':'p')+'" data-ea="publico">'+(on?'Desligar link público':'Ligar link público')+'</button></div></div>'}
+  h+='<div class="sec-t">1. O que mostrar</div><div class="card"><div class="ctx" style="border:0;padding:0;background:none;margin:0"><div><label>Fonte</label><select id="e-fonte"><option value="camp"'+(ECR.fonte==='camp'?' selected':'')+'>Campeonato</option><option value="nacional"'+(ECR.fonte==='nacional'?' selected':'')+'>Nacional</option><option value="torneios"'+(ECR.fonte==='torneios'?' selected':'')+'>Torneio</option><option value="taca"'+(ECR.fonte==='taca'?' selected':'')+'>Taça de Vizela</option></select></div>';
   if(ECR.fonte==='camp'){h+='<div><label>Prova</label><select id="e-prova"><option value="__anual__"'+(ECR.prova==='__anual__'?' selected':'')+'>Ranking anual</option>'+camps.map(p=>'<option value="'+esc(p.nome)+'"'+(p.nome===ECR.prova?' selected':'')+'>'+esc(p.nome)+'</option>').join('')+'</select></div>';
     if(ECR.prova!=='__anual__'&&pr)h+='<div><label>Vista</label><select id="e-vista"><option value="geral"'+(ECR.vista==='geral'?' selected':'')+'>Classificação geral</option>'+Array.from({length:pr.jornadas||1},(_,i)=>i+1).map(j=>'<option value="'+j+'"'+(ECR.vista===String(j)?' selected':'')+'>Jornada '+j+'</option>').join('')+'</select></div>';
     h+='<div><label>Categoria</label><select id="e-cat"><option value="">Todas</option>'+CATEGORIAS.map(c=>'<option'+(c===ECR.cat?' selected':'')+'>'+c+'</option>').join('')+'</select></div>'}
   else if(ECR.fonte==='nacional'){h+='<div><label>Edição</label><select id="e-nac">'+edicoesNac().map(e=>'<option value="'+esc(e.k)+'"'+(e.k===ECR.nac?' selected':'')+'>'+esc(e.rot)+'</option>').join('')+'</select></div>'}
+  else if(ECR.fonte==='taca'){h+='<div class="nota" style="align-self:end">Mostra o apuramento e o quadro da Taça (precisa de estar publicada em «2. Taça de Vizela»).</div>'}
   else{h+='<div><label>Torneio</label><select id="e-ts"><option value="">— escolhe —</option>'+CTRL.publicados.map(p=>'<option value="livre:'+esc(p.id)+'"'+(ECR.tsel==='livre:'+p.id?' selected':'')+'>'+esc(p.nome)+'</option>').join('')+clube.filter(p=>!CTRL.ocultas.includes(p.nome)).map(p=>'<option value="prova:'+esc(p.nome)+'"'+(ECR.tsel==='prova:'+p.nome?' selected':'')+'>'+esc(p.nome)+' (clube)</option>').join('')+'</select></div>'}
   h+='</div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" data-ea="enviar">Enviar para a TV</button><button class="btn" data-ea="repor">Repor: Campeonato · última jornada</button></div></div>';
   h+='<div class="sec-t">2. Torneios publicados</div><p class="nota">Os torneios novos publicam-se sozinhos (<b>publicação automática</b>). Aqui podes retirar ou publicar à mão.</p><div class="lst">'+
     (CTRL.publicados.map(p=>'<div class="lrow"><div class="t"><b style="color:var(--text)">'+esc(p.nome)+'</b><small>'+fdata(p.data)+'</small></div><button class="btn s red" data-ea="retirar" data-id="'+esc(p.id)+'">Retirar</button></div>').join('')||'<div class="nota">Nenhum publicado.</div>')+'</div>'+
     (()=>{const nao=torneiosLista().filter(x=>!CTRL.publicados.some(p=>p.id===x.id));return nao.length?'<div class="lst" style="margin-top:6px">'+nao.map(x=>'<div class="lrow"><div class="t"><span>'+esc(x.t.meta.nome)+'</span><small>'+fdata(x.t.meta.data)+' · não publicado</small></div><button class="btn s p" data-ea="publicar" data-id="'+esc(x.id)+'">Publicar</button></div>').join('')+'</div>':''})()+
     '<div style="margin-top:8px"><button class="btn" data-ea="auto">Publicação automática: '+(CTRL.autoPublicar?'ligada':'desligada')+'</button></div>';
+  {const tp=!!CTRL.tacaPublica,td=TACA&&TACA.pub;
+    h+='<div class="sec-t">2b. Taça de Vizela (matchplay)</div><div class="lst"><div class="lrow"><div class="t"><b style="color:var(--text)">Taça de Vizela</b><small>'+(td?esc((td.apuramento||[]).length+' atletas · fase: '+({setup:'atletas',qual:'apuramento',seed:'cabeças de série',quadro:'eliminatórias'}[td.fase]||td.fase)+(td.campeao?' · campeão: '+td.campeao:'')+' · atualizado '+new Date(TACA.atualizadoEm).toLocaleString('pt-PT')):'Ainda sem dados no sistema. Abre o separador 🥇 Taça (com login de administrador).')+' · '+(tp?'visível no link público':'escondida do link público')+'</small></div><button class="btn s '+(tp?'red':'p')+'" data-ea="tacapub"'+(td||tp?'':' disabled')+'>'+(tp?'Retirar':'Publicar')+'</button></div></div>'}
   h+='<div class="sec-t">3. Provas do clube (Taça, Magusto, Natal…)</div><p class="nota">Esconder tira a prova da lista dos atletas.</p><div class="lst">'+(clube.map(p=>{const o=CTRL.ocultas.includes(p.nome);return'<div class="lrow"><div class="t"><span>'+esc(p.nome)+'</span><small>'+fdata(p.data)+' · '+esc(p.estado||'')+(o?' · escondido':'')+'</small></div><button class="btn s" data-ea="ocultar" data-nome="'+esc(p.nome)+'">'+(o?'Mostrar':'Esconder')+'</button></div>'}).join('')||'<div class="nota">Sem provas de clube.</div>')+'</div>';
   h+='<div class="sec-t">4. Links</div><div class="lst"><div class="lrow"><div class="t"><b style="color:var(--text)">TV do projetor</b><small class="code" style="display:inline-block;margin-top:3px">vizelgolfe.net/publico.html?modo=tv</small></div><button class="btn s p" data-copia="https://vizelgolfe.net/publico.html?modo=tv">Copiar</button></div><div class="lrow"><div class="t"><b style="color:var(--text)">Atletas e sócios</b><small class="code" style="display:inline-block;margin-top:3px">vizelgolfe.net/publico.html</small></div><button class="btn s p" data-copia="https://vizelgolfe.net/publico.html">Copiar</button></div><div class="lrow"><div class="t"><b style="color:var(--text)">Ver como os atletas veem</b></div><a class="btn s" href="publico.html" target="_blank" rel="noopener">Abrir ↗</a></div></div>';
   w.innerHTML=h}
@@ -1190,6 +1200,8 @@ $('sec-ecras').addEventListener('click',async ev=>{
       await gravarCtrl({fonte:'camp',camp:{prova:c?c.nome:'__anual__',vista:j},livre:{id:''},categoria:''});ECR._ini=false;toast('✅ Reposto.')}
     else if(a==='retirar'){await gravarCtrl({publicados:CTRL.publicados.filter(p=>p.id!==b.dataset.id),naoPublicar:[...(CTRL.naoPublicar||[]),b.dataset.id]});toast('Retirado.')}
     else if(a==='publicar'){await publicar([b.dataset.id],false)}
+    else if(a==='publico'){const lig=CTRL.publicoAtivo===false;await gravarCtrl({publicoAtivo:lig});toast(lig?'✅ Link público ligado.':'Link público desligado.')}
+    else if(a==='tacapub'){const lig=!CTRL.tacaPublica;await gravarCtrl({tacaPublica:lig});toast(lig?'✅ Taça visível no link público.':'Taça retirada do link público.')}
     else if(a==='auto'){const lig=!CTRL.autoPublicar;await gravarCtrl(lig?{autoPublicar:true,autoPublicarDesde:Date.now()}:{autoPublicar:false});toast(lig?'Publicação automática ligada.':'Publicação automática desligada.')}
     else if(a==='ocultar'){const n=b.dataset.nome,o=CTRL.ocultas.includes(n);await gravarCtrl({ocultas:o?CTRL.ocultas.filter(x=>x!==n):[...CTRL.ocultas,n]})}
   }catch(e){toast('Não foi possível guardar ('+((e&&e.code)||'erro')+').',true)}});
@@ -1307,7 +1319,7 @@ function renderCopia(){
     '<div class="card"><h3>Repor de um ficheiro / Importar do sistema antigo</h3><p class="nota">Escolhe um ficheiro de cópia (do sistema antigo ou deste). <b>Substitui</b> os dados atuais. Antes de repor, o sistema descarrega automaticamente uma cópia do que existe agora.</p>'+
     '<input type="file" id="ca-ficheiro" accept=".json,application/json"> <label style="display:block;margin:8px 0;font-size:.85rem"><input type="checkbox" id="ca-torn"> Repor também os <b>torneios livres</b> do ficheiro (só os que lá estão; os restantes não são apagados)</label><button class="btn" data-ca="repor">Repor</button> <span id="ca-msg" class="nota" style="margin-left:8px"></span></div>';lerIndice().then(desenharPontos)}
 function descarregarCopia(){
-  const out={geradoEm:new Date().toISOString(),origem:'sistema',incluiTodosOsTorneiosLivres:true,firestore:{dados:clone(D),nacional:NAC||null,ranking_portal:{ranking:rankingEpoca(),epoca:M.epocaAtual(D),atualizadoEm:new Date().toISOString()},tv_controlo:CTRL||null},torneiosLivres:clone(TORN)};
+  const out={geradoEm:new Date().toISOString(),origem:'sistema',incluiTodosOsTorneiosLivres:true,firestore:{dados:clone(D),nacional:NAC||null,ranking_portal:{ranking:rankingEpoca(),epoca:M.epocaAtual(D),atualizadoEm:new Date().toISOString()},tv_controlo:CTRL||null,taca:TACA||null},torneiosLivres:clone(TORN)};
   const d=new Date(),p=n=>String(n).padStart(2,'0'),nome='vizelgolfe-copia-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.json';
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);return nome}
 async function reporCopia(){

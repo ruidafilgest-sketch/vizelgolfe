@@ -960,7 +960,10 @@ function getModoVolta(key, voltaIdx, resultados){
   if (modoVolta[k]) return modoVolta[k];
   const guardado = resultados?.[voltaIdx]?.modo;
   if (guardado) return guardado;
-  return 'buraco';
+  // Por defeito regista-se o TOTAL da volta. Só se abre o registo por buraco se a volta já tiver buracos preenchidos.
+  const bs = resultados?.[voltaIdx]?.buracos;
+  if (Array.isArray(bs) && bs.some(v => v !== '' && v != null)) return 'buraco';
+  return 'total';
 }
 
 // ─── EXPORTAR resultados do torneio (Excel/CSV, separador «;», acentos corretos) ───

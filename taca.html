@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Taça de Vizela — Registo de resultados</title>
+<style>
+:root{--bg:#07142a;--card:#0f2447;--card2:#13305c;--line:rgba(255,255,255,.12);--txt:#f2f6ff;--mut:#9db4d3;--gold:#f4c862;--ok:#2ecc71;--bad:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:radial-gradient(1200px 600px at 50% -200px,#14346a,#07142a);color:var(--txt);min-height:100vh;padding:0 0 80px;-webkit-text-size-adjust:100%}
+header{padding:18px 16px 12px;text-align:center;border-bottom:1px solid var(--line);background:rgba(7,20,42,.8);position:sticky;top:0;z-index:20;backdrop-filter:blur(8px)}
+header h1{font-size:20px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:900}
+header p{font-size:12px;color:var(--mut);margin-top:2px}
+#estado{font-size:11px;color:var(--ok);margin-top:4px;font-weight:700}
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{background:linear-gradient(160deg,var(--card),#0b1c3a);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.card h2{font-size:15px;font-weight:900;letter-spacing:.5px;margin-bottom:10px;color:#fff}
+.card h2 small{color:var(--mut);font-weight:600;font-size:12px;margin-left:6px}
+p.ajuda{font-size:13px;color:var(--mut);line-height:1.5;margin-bottom:10px}
+textarea,input[type=text],input[type=number]{width:100%;background:#091a35;border:1px solid var(--line);border-radius:12px;color:#fff;padding:12px;font-size:16px;font-family:inherit}
+textarea{min-height:220px;resize:vertical;line-height:1.5}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:12px;font-weight:800;font-size:15px;padding:13px 16px;color:#1b1400;background:linear-gradient(135deg,#f4c862,#e6a93a)}
+button.sec{background:#17386b;color:#fff;border:1px solid var(--line)}
+button.perig{background:#4a1620;color:#ffd5d9;border:1px solid #7a2a36}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.4}
+.linha{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.linha>*{flex:1;min-width:130px}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;text-align:left;padding:6px 4px}
+td{padding:6px 4px;border-top:1px solid var(--line);font-size:15px;vertical-align:middle}
+td input{padding:10px 6px;text-align:center;font-size:17px;font-weight:800}
+td.n{font-weight:800}
+td.pos{color:var(--gold);font-weight:900;width:30px}
+.tot{font-weight:900;font-size:17px;color:var(--gold);text-align:center}
+.emp{color:#ffb86b;font-size:11px;font-weight:800}
+.rondas{display:flex;flex-direction:column;gap:14px}
+.ronda h3{font-size:13px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin:6px 0 8px}
+.jogo{background:#0a1d3d;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
+.jogo.bye{opacity:.55}
+.lado{display:flex;align-items:center;gap:8px;padding:6px 4px}
+.lado .nm{flex:1;font-size:15px;font-weight:700}
+.lado.venc .nm{color:var(--ok)}
+.lado.perd .nm{color:var(--mut);text-decoration:line-through}
+.lado button{padding:9px 12px;font-size:13px;min-width:92px}
+.lado .seed{font-size:11px;color:var(--mut);margin-right:4px}
+.vs{font-size:11px;color:var(--mut);text-align:center;letter-spacing:2px}
+.res{margin-top:6px}
+.res input{font-size:14px;padding:8px 10px}
+.podio{display:grid;gap:8px}
+.pod{display:flex;align-items:center;gap:12px;background:#0a1d3d;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:17px;font-weight:900}
+.pod span{font-size:26px}
+.pod.p1{background:linear-gradient(135deg,#4a3500,#241a00);border-color:var(--gold);color:var(--gold)}
+.aviso{background:rgba(244,200,98,.1);border:1px solid rgba(244,200,98,.4);border-radius:12px;padding:10px 12px;font-size:12.5px;color:#f7e2a4;line-height:1.5;margin-bottom:14px}
+.ord button{padding:6px 12px;font-size:16px;min-width:0}
+
+.pj{background:#0a1d3d;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.pj-top{display:flex;align-items:center;gap:8px}
+.pj-top .n{flex:1;font-weight:800;font-size:15px}
+.pj-top .tot{min-width:46px}
+.pj-v{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.vv label{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mut);margin-bottom:3px}
+.vv .tp{padding:3px 9px;font-size:11px;border-radius:20px;min-width:0;background:#17386b;color:#fff;border:1px solid var(--line)}
+.vv input{text-align:center;font-size:20px;font-weight:900;padding:10px 4px;border-width:2px}
+.c-b{background:#0b3a8a!important;border-color:#3b82f6!important}
+.c-g{background:#0c5a2c!important;border-color:#2ecc71!important}
+.c-r{background:#7a1520!important;border-color:#ef4444!important}
+.c-k{background:#000!important;border-color:#777!important}
+.c-x{border-color:#ffb86b!important;background:#3a2a0a!important}
+.leg{font-size:11px;color:var(--mut);line-height:1.6;margin:6px 0 10px}
+.seg{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mut);margin-bottom:6px;flex-wrap:wrap}
+.seg button{padding:6px 12px;font-size:12px;min-width:0}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.ro label{display:flex;gap:8px;align-items:center;background:#0a1d3d;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:14px;font-weight:700}
+.ro input{width:20px;height:20px}
+.bak{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#0a1d3d;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:13px}
+.bak button{padding:7px 10px;font-size:12px;min-width:0}
+.alerta{background:rgba(46,204,113,.12);border:1px solid rgba(46,204,113,.5);color:#bff0d0;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;line-height:1.5}
+@media print{body{background:#fff;color:#000}header,button,.aviso,.noprint{display:none!important}.card{background:#fff;border:1px solid #999;box-shadow:none;color:#000}td,.nm,h2,h3,.pod{color:#000!important}}
+.nuvem{font-size:11px;color:var(--mut);margin-top:3px;font-weight:700}
+.nuvem.ok{color:#2ecc71}.nuvem.er{color:#ffb86b}
+.nbtn{font-size:11px;padding:3px 9px;border-radius:8px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+.mbox{background:#0f2447;border:1px solid var(--line);border-radius:18px;padding:18px;max-width:420px;width:100%}
+.mbox h2{font-size:16px;margin-bottom:8px;color:var(--gold)}
+body.prog header h1,body.prog header p{display:none}body.prog header{padding:8px 12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏆 Taça de Vizela</h1>
+  <p>Registo de resultados · apuramento e eliminatórias</p>
+  <div id="estado">● Guardado neste aparelho</div>
+  <div id="nuvem" class="nuvem"><span id="nuvemTxt">☁ A ligar ao sistema…</span> <button id="nuvemBtn" class="nbtn" style="display:none">Entrar</button></div>
+</header>
+<div id="modalLogin" class="modal" style="display:none"><div class="mbox"><h2>☁ Ligar ao sistema Vizelgolfe</h2><p class="ajuda">Entra com a conta de administrador para a Taça ficar guardada também no sistema e poder aparecer no link público.</p><input type="text" id="lgEm" placeholder="Email" autocomplete="username"><input type="password" id="lgPw" placeholder="Password" autocomplete="current-password" style="margin-top:8px;width:100%;background:#091a35;border:1px solid var(--line);border-radius:12px;color:#fff;padding:12px;font-size:16px"><div id="lgMsg" class="ajuda" style="color:#ffb4bb;margin-top:6px"></div><div class="linha"><button id="lgOk">Entrar</button><button class="sec" id="lgCancel">Cancelar</button></div></div></div>
+<main id="app"></main>
+
+<script>
+(function(){
+'use strict';
+var KEY='taca_vizela_2026_v2',KB=KEY+'_bak',DBN='taca_vizela_db';
+var ROSTER=["Abilio Meneses", "António J. Silva", "António Meireles", "Armando Lopes", "Armindo Machado", "Blandina Fernandes", "Catarina Ferreira", "Celso Dias", "Cristina Fernandes", "Domingos Ribeiro", "Domingos Silva", "Fernando Carneiro", "Filomena Mendes", "Guilherme Pereira", "Guilherme Pinto", "Helder Mendes", "Helder Tropa", "João Ferreira", "José Cunha", "José Eduardo", "José Mateus", "José Tropa", "Manuel Pinto", "Manuel Silva", "Manuel Sousa", "Ricardo Manuel", "Rui Gonçalves", "Uwe Ludwig"]; /* nomes dos atletas da Vizelgolfe (preenchido antes da prova) */
+var S=null,aviso0='';
+function novo(){return {fase:'setup',players:[],seedOrder:[],jg:{},circ:'Mini',tipo:['M','M']};}
+function validoS(o){return o&&typeof o==='object'&&o.fase&&Array.isArray(o.players);}
+/* ---------- Persistência com várias camadas de segurança ---------- */
+var ultimoBak=0,ultimaFase='',ultimoJs='',ultimoCmp='';
+function lerBaks(){try{var a=JSON.parse(localStorage.getItem(KB)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+function gravarBaks(a){for(var i=0;i<5;i++){try{localStorage.setItem(KB,JSON.stringify(a));return true;}catch(e){a=a.slice(1);}}return false;}
+function idbPut(js){try{var rq=indexedDB.open(DBN,1);rq.onupgradeneeded=function(){rq.result.createObjectStore('s');};rq.onsuccess=function(){try{var tx=rq.result.transaction('s','readwrite');tx.objectStore('s').put(js,'estado');}catch(e){}};}catch(e){}}
+function idbGet(cb){try{var rq=indexedDB.open(DBN,1);rq.onupgradeneeded=function(){rq.result.createObjectStore('s');};rq.onsuccess=function(){try{var g=rq.result.transaction('s','readonly').objectStore('s').get('estado');g.onsuccess=function(){cb(g.result||null);};g.onerror=function(){cb(null);};}catch(e){cb(null);}};rq.onerror=function(){cb(null);};}catch(e){cb(null);}}
+function guardar(forcar){
+  var cmp=JSON.stringify(S,function(k,v){return k==='_t'?undefined:v;});
+  if(cmp!==ultimoCmp){S._t=Date.now();ultimoCmp=cmp;}
+  var js=JSON.stringify(S),ok=true;
+  try{localStorage.setItem(KEY,js);}catch(e){ok=false;}
+  idbPut(js);
+  var agora=Date.now();
+  if(js!==ultimoJs&&(forcar||S.fase!==ultimaFase||agora-ultimoBak>15000)){
+    var a=lerBaks();a.push({t:agora,f:S.fase,n:S.players.length,js:js});if(a.length>40)a=a.slice(a.length-40);
+    gravarBaks(a);ultimoBak=agora;ultimaFase=S.fase;
+  }
+  ultimoJs=js;
+  try{if(window.__tacaPush)window.__tacaPush();}catch(e){}
+  var e=document.getElementById('estado');
+  if(ok){e.textContent='● Guardado neste aparelho · '+new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit',second:'2-digit'});e.style.color='#2ecc71';}
+  else{e.textContent='⚠ NÃO está a guardar — descarrega o ficheiro de segurança!';e.style.color='#ef4444';}
+}
+function carregar(){
+  try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(validoS(o))return o;}}catch(e){}
+  var b=lerBaks();for(var i=b.length-1;i>=0;i--){try{var o2=JSON.parse(b[i].js);if(validoS(o2)){aviso0='Os dados principais estavam danificados. Foi recuperada automaticamente a última versão guardada ('+new Date(b[i].t).toLocaleTimeString('pt-PT')+').';return o2;}}catch(e){}}
+  return null;
+}
+/* ---------- utilitários ---------- */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});}
+function pl(id){for(var i=0;i<S.players.length;i++)if(S.players[i].id===id)return S.players[i];return null;}
+function nome(id){if(id==='BYE')return 'Passa direto';var p=pl(id);return p?p.name:'—';}
+function numv(v){if(v===''||v==null)return null;var n=Number(v);return isFinite(n)&&Math.floor(n)===n?n:null;}
+function validaV(v){var n=numv(v);return(n!=null&&n>=18&&n<=126)?n:null;}
+function tipoV(p,i){var t=p['t'+i];return t==='M'||t==='P'?t:(S.tipo[i-1]||'M');}
+function corV(tipo,n){if(n==null)return '';if(tipo==='M')return n<=19?'c-b':n<=24?'c-g':n<=29?'c-r':'c-k';return n<=24?'c-b':n<=29?'c-g':n<=35?'c-r':'c-k';}
+function total(p){var a=validaV(p.v1),b=validaV(p.v2);return(a!=null&&b!=null)?a+b:null;}
+function dupla(p){return tipoV(p,1)+'+'+tipoV(p,2);}
+
+/* ---------- Quadro + motor de matchplay ---------- */
+function potencia(n){var s=2;while(s<n)s*=2;return s;}
+function posicoes(size){
+  /* ordem do quadro em papel do clube (oitavos: 1, 8/9, 5/12, 4/13, 3/14, 6/11, 7/10, 2/15) */
+  if(size>=8&&size<=32){
+    var G=size/4,ord={2:[1,2],4:[1,4,3,2],8:[1,8,5,4,3,6,7,2]}[G],p=[];
+    ord.forEach(function(s){p.push(s,size+1-s,size/2+1-s,size/2+s);});
+    return p;
+  }
+  var q=[1];while(q.length<size){var m=q.length*2+1,r=[];for(var i=0;i<q.length;i++){r.push(q[i]);r.push(m-q[i]);}q=r;}
+  return q;
+}
+function pistasPadrao(count,j){
+  var t={16:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],8:[10,11,12,13,15,16,17,18],4:[10,12,14,16],2:[1,1],1:[1]};
+  if(t[count])return t[count][j];
+  return (Math.round(j*18/count)%18)+1;
+}
+function hv(v){if(v===''||v==null)return null;var n=Number(v);return(isFinite(n)&&Math.floor(n)===n&&n>=1&&n<=7)?n:null;}
+function jogoRes(m){ /* devolve estado do jogo a partir das tacadas */
+  var g=S.jg[m.id]||{};var r={sa:0,sb:0,jog:0,w:null,txt:'',estado:'pend',sd:false,rows:[]};
+  if(!m.a||!m.b||m.a==='BYE'||m.b==='BYE')return r;
+  if(g.man&&(g.man===m.a||g.man===m.b)){r.w=g.man;r.estado='fim';r.txt='';r.manual=true;return r;}
+  var L=g.l||m.l||1,A=g.a||[],B=g.b||[];
+  for(var i=0;i<18;i++){
+    var va=hv(A[i]),vb=hv(B[i]);
+    if(va==null||vb==null){r.estado=r.jog?'live':'pend';return r;}
+    r.jog++;if(va<vb)r.sa++;else if(vb<va)r.sb++;
+    var d=r.sa-r.sb,rem=18-(i+1);
+    if(Math.abs(d)>rem){r.w=d>0?m.a:m.b;r.estado='fim';r.txt=rem===0?(Math.abs(d)+' UP'):(Math.abs(d)+'&'+rem);r.fimEm=i;return r;}
+  }
+  r.sd=true;var SD=g.sa2||[],SB=g.sb2||[];
+  for(var k=0;k<60;k++){
+    var xa=hv(SD[k]),xb=hv(SB[k]);
+    if(xa==null||xb==null){r.estado='live';return r;}
+    if(xa!==xb){r.w=xa<xb?m.a:m.b;r.estado='fim';r.txt='desempate (buraco extra '+(k+1)+')';return r;}
+  }
+  r.estado='live';return r;
+}
+function estrutura(){
+  var n=S.seedOrder.length,size=potencia(n),pos=posicoes(size),rondas=[],r0=[],num=0;
+  for(var i=0;i<size;i+=2){var sa=pos[i],sb=pos[i+1];num++;r0.push({n:num,id:'0-'+(i/2),a:sa<=n?S.seedOrder[sa-1]:'BYE',b:sb<=n?S.seedOrder[sb-1]:'BYE',sa:sa<=n?sa:null,sb:sb<=n?sb:null});}
+  rondas.push(r0);var cur=r0,r=1;
+  while(cur.length>1){var nx=[];for(var j=0;j<cur.length;j+=2){num++;nx.push({n:num,id:r+'-'+(j/2),a:venc(cur[j]),b:venc(cur[j+1])});}rondas.push(nx);cur=nx;r++;}
+  rondas.forEach(function(rd){var reais=rd.filter(function(m){return !(m.a==='BYE'||m.b==='BYE');});var k=0;rd.forEach(function(m){if(m.a==='BYE'||m.b==='BYE'){m.l=1;return;}m.l=pistasPadrao(reais.length,k);k++;});});
+  return rondas;
+}
+function venc(m){
+  if(m.a==='BYE'&&m.b==='BYE')return 'BYE';
+  if(m.a==='BYE')return m.b;if(m.b==='BYE')return m.a;
+  if(!m.a||!m.b)return null;
+  return jogoRes(m).w;
+}
+function limparInvalidos(){ /* se os participantes de um jogo mudaram, as tacadas antigas deixam de valer */
+  var ch=true,g=0;while(ch&&g++<10){ch=false;var R=estrutura();R.forEach(function(rd){rd.forEach(function(m){var rec=S.jg[m.id];if(rec&&rec.pa!=null&&(rec.pa!==m.a||rec.pb!==m.b)){delete S.jg[m.id];ch=true;}});});}
+}
+function nomeRonda(i,t){var d=t-1-i;return d===0?'Final':d===1?'Meias-finais':d===2?'Quartos de final':d===3?'Oitavos de final':'Ronda '+(i+1);}
+function campeao(R){var f=R[R.length-1][0];var w=venc(f);return w==='BYE'?null:w;}
+function achar(id){var R=estrutura();for(var i=0;i<R.length;i++)for(var j=0;j<R[i].length;j++)if(R[i][j].id===id)return R[i][j];return null;}
+function rec(m){var r=S.jg[m.id];if(!r)r=S.jg[m.id]={pa:m.a,pb:m.b,a:[],b:[],sa2:[],sb2:[]};r.pa=m.a;r.pb=m.b;if(!r.sa2)r.sa2=[];if(!r.sb2)r.sb2=[];return r;}
+
+/* ---------- Ecrãs ---------- */
+var app=document.getElementById('app');
+function render(){var y=window.scrollY;
+  if(S.fase==='setup')rSetup();else if(S.fase==='qual')rQual();else if(S.fase==='seed')rSeed();else rQuadro();
+  app.insertAdjacentHTML('beforeend',segurancaHTML());ligarSeguranca();
+  if(aviso0){app.insertAdjacentHTML('afterbegin','<div class="alerta">🛟 '+esc(aviso0)+'</div>');}
+  window.scrollTo(0,y);}
+function avisoInner(){return window.__nuvemOk?'☁ Tudo é guardado <b>neste aparelho</b> (várias cópias automáticas) e <b>também no sistema Vizelgolfe</b>. O quadro pode aparecer no link público se o publicares no separador Ecrãs.':'ℹ️ Esta página guarda tudo <b>só neste aparelho</b>, com várias cópias automáticas. Para ficar também no sistema do clube, usa <b>“Entrar”</b> no topo. No fim podes usar <b>“Copiar resultados”</b> e enviar por WhatsApp.';}
+function aviso(){return '<div class="aviso" id="avisoNuvem">'+avisoInner()+'</div>';}
+
+function rSetup(){
+  var nomesAtuais={};S.players.forEach(function(p){nomesAtuais[p.name]=1;});
+  var emRoster={};ROSTER.forEach(function(n){emRoster[n]=1;});
+  var extras=S.players.filter(function(p){return !emRoster[p.name];}).map(function(p){return p.name;}).join('\n');
+  var h=aviso()+'<div class="card"><h2>1 · Atletas presentes</h2>';
+  if(ROSTER.length){
+    h+='<p class="ajuda">Marca quem está presente. Podes acrescentar outros abaixo.</p><div class="seg"><button class="sec" id="todos">Marcar todos</button><button class="sec" id="nenhum">Limpar</button></div><div class="ro">'+ROSTER.map(function(n,i){return '<label><input type="checkbox" data-r="'+i+'" '+(nomesAtuais[n]?'checked':'')+'> '+esc(n)+'</label>';}).join('')+'</div><p class="ajuda">Outros atletas (um por linha):</p><textarea id="lista" style="min-height:90px">'+esc(extras)+'</textarea>';
+  }else{
+    h+='<p class="ajuda">Escreve ou cola os nomes, <b>um por linha</b>. Todas as categorias juntas (jogam todos contra todos).</p><textarea id="lista" placeholder="Nome Completo&#10;Nome Completo&#10;...">'+esc(S.players.map(function(p){return p.name;}).join('\n'))+'</textarea>';
+  }
+  h+='<div class="linha"><button id="ok">Continuar ▶</button></div></div>';
+  app.innerHTML=h;
+  if(ROSTER.length){
+    document.getElementById('todos').onclick=function(){app.querySelectorAll('[data-r]').forEach(function(c){c.checked=true;});};
+    document.getElementById('nenhum').onclick=function(){app.querySelectorAll('[data-r]').forEach(function(c){c.checked=false;});};
+  }
+  document.getElementById('ok').onclick=function(){
+    var linhas=[];
+    if(ROSTER.length)app.querySelectorAll('[data-r]').forEach(function(c){if(c.checked)linhas.push(ROSTER[+c.dataset.r]);});
+    document.getElementById('lista').value.split('\n').map(function(s){return s.replace(/\s+/g,' ').trim();}).filter(Boolean).forEach(function(n){linhas.push(n);});
+    var seen={},dup=[];linhas.forEach(function(n){var k=n.toLowerCase();if(seen[k])dup.push(n);seen[k]=1;});
+    if(linhas.length<2){alert('Precisas de pelo menos 2 atletas.');return;}
+    if(dup.length){alert('Nome repetido: '+dup.join(', ')+'\nCorrige para os distinguir.');return;}
+    var antigos={};S.players.forEach(function(p){antigos[p.name]=p;});
+    S.players=linhas.map(function(n,i){var a=antigos[n];return a?a:{id:'p'+Date.now().toString(36)+'_'+i,name:n,v1:'',v2:'',out:false};});
+    S.fase='qual';guardar(true);render();
+  };
+}
+
+function ordenar(){
+  var at=S.players.filter(function(p){return !p.out;});
+  var ix=function(p){return S.players.indexOf(p);};var com=at.filter(function(p){return total(p)!=null;}).sort(function(a,b){return total(a)-total(b)||ix(a)-ix(b);});
+  var sem=at.filter(function(p){return total(p)==null;});return {com:com,sem:sem};
+}
+function vcelula(p,i){
+  var raw=p['v'+i],n=validaV(raw),t=tipoV(p,i),inv=(raw!==''&&raw!=null&&n==null);
+  var cl=inv?'c-x':corV(t,n);
+  return '<div class="vv"><label><span>Volta '+i+'</span><button class="tp" data-tp="'+p.id+'|'+i+'">'+(t==='M'?'Mini':'Peter')+' ⇄</button></label><input type="number" inputmode="numeric" min="18" max="126" data-id="'+p.id+'" data-v="v'+i+'" value="'+esc(raw)+'" class="'+cl+'" placeholder="18+"></div>';
+}
+function rQual(){
+  var o=ordenar(),cont={};o.com.forEach(function(p){var t=total(p);cont[t]=(cont[t]||0)+1;});
+  function seg(i,tp){return '<button class="'+(S.tipo[i]===tp?'':'sec')+'" data-gt="'+i+'|'+tp+'">'+(tp==='M'?'Mini':'Peter')+'</button>';}
+  var h=aviso()+'<div class="card"><h2>2 · Apuramento<small>2 voltas de 18 buracos</small></h2>'
+   +'<p class="ajuda">Cada atleta joga <b>2 voltas</b> (Mini+Mini, Peter+Peter ou Mini+Peter). Escreve o total de pancadas de cada volta (mínimo 18). Se um atleta fizer um tipo diferente do habitual, toca em <b>Mini ⇄ / Peter ⇄</b> por cima do campo. O total soma as duas voltas e a cor segue as regras normais.</p>'
+   +'<div class="seg">Por defeito — Volta 1: '+seg(0,'M')+seg(0,'P')+' &nbsp; Volta 2: '+seg(1,'M')+seg(1,'P')+'</div>'
+   +'<div class="leg">Mini: 🔵 18–19 · 🟢 20–24 · 🔴 25–29 · ⚫ 30+ &nbsp;|&nbsp; Peter: 🔵 18–24 · 🟢 25–29 · 🔴 30–35 · ⚫ 36+</div>';
+  S.players.forEach(function(p){
+    var t=total(p),emp=(t!=null&&cont[t]>1&&!p.out);
+    h+='<div class="pj" style="'+(p.out?'opacity:.45':'')+'"><div class="pj-top"><div class="n">'+esc(p.name)+(emp?' <span class="emp">⚖ empate</span>':'')+'</div><div class="tot">'+(t==null?'—':t)+'</div><button class="perig" data-out="'+p.id+'" style="padding:7px 10px;font-size:12px;min-width:0">'+(p.out?'Repor':'Saiu')+'</button></div>'+(p.out?'':'<div class="pj-v">'+vcelula(p,1)+vcelula(p,2)+'</div>')+'</div>';
+  });
+  h+='<div class="linha"><button class="sec" id="voltar">◀ Atletas</button><button id="fechar">Fechar apuramento ▶</button></div><p class="ajuda" style="margin-top:8px">'+o.com.length+' de '+(o.com.length+o.sem.length)+' atletas com as 2 voltas registadas.</p></div>';
+  if(o.com.length){h+='<div class="card"><h2>Classificação provisória</h2><table><tbody>'+o.com.map(function(p,i){return '<tr><td class="pos">'+(i+1)+'</td><td class="n">'+esc(p.name)+'</td><td class="tot">'+total(p)+'</td></tr>';}).join('')+'</tbody></table></div>';}
+  app.innerHTML=h;
+  app.querySelectorAll('input[data-id]').forEach(function(inp){inp.onchange=function(){pl(inp.dataset.id)[inp.dataset.v]=inp.value;guardar();proximo(inp);};});
+  app.querySelectorAll('[data-tp]').forEach(function(b){b.onclick=function(){var a=b.dataset.tp.split('|'),p=pl(a[0]),k='t'+a[1];p[k]=tipoV(p,+a[1])==='M'?'P':'M';guardar();render();};});
+  app.querySelectorAll('[data-gt]').forEach(function(b){b.onclick=function(){var a=b.dataset.gt.split('|');S.tipo[+a[0]]=a[1];guardar();render();};});
+  app.querySelectorAll('[data-out]').forEach(function(b){b.onclick=function(){var p=pl(b.dataset.out);p.out=!p.out;guardar();render();};});
+  document.getElementById('voltar').onclick=function(){S.fase='setup';guardar(true);render();};
+  document.getElementById('fechar').onclick=function(){
+    var o2=ordenar();
+    if(o2.com.length<2){alert('São precisos pelo menos 2 atletas com as 2 voltas registadas.');return;}
+    var inv=S.players.filter(function(p){return !p.out&&((p.v1!==''&&validaV(p.v1)==null)||(p.v2!==''&&validaV(p.v2)==null));});
+    if(inv.length){alert('Valores impossíveis (têm de estar entre 18 e 126):\n'+inv.map(function(p){return '• '+p.name;}).join('\n'));return;}
+    if(o2.sem.length){if(!confirm(o2.sem.length+' atleta(s) sem as 2 voltas ficam FORA do quadro:\n'+o2.sem.map(function(p){return '• '+p.name;}).join('\n')+'\n\nContinuar?'))return;}
+    S.seedOrder=o2.com.map(function(p){return p.id;});S.jg={};S.fase='seed';guardar(true);render();
+  };
+}
+function proximo(inp){var id=inp.dataset.id,v=inp.dataset.v;render();
+  var all=[].slice.call(app.querySelectorAll('input[data-id]')),i=-1;
+  all.forEach(function(x,k){if(x.dataset.id===id&&x.dataset.v===v)i=k;});
+  if(i>=0&&all[i+1])all[i+1].focus();}
+
+function rSeed(){
+  var cont={};S.seedOrder.forEach(function(id){var t=total(pl(id));cont[t]=(cont[t]||0)+1;});
+  var rows=S.seedOrder.map(function(id,i){var p=pl(id),t=total(p);return '<tr><td class="pos">'+(i+1)+'</td><td class="n">'+esc(p.name)+(cont[t]>1?' <span class="emp">⚖ empate</span>':'')+'</td><td class="tot">'+t+'</td><td style="white-space:nowrap"><button class="sec" data-up="'+i+'"'+(i===0?' disabled':'')+'>▲</button> <button class="sec" data-dn="'+i+'"'+(i===S.seedOrder.length-1?' disabled':'')+'>▼</button></td></tr>';}).join('');
+  app.innerHTML=aviso()+'<div class="card"><h2>3 · Cabeças de série<small>'+S.seedOrder.length+' atletas</small></h2><p class="ajuda">Esta é a ordem do apuramento. <b>Em caso de empate, decidam e ajustem com ▲▼</b>. Se o número de atletas for ímpar, os primeiros passam direto à ronda seguinte. O nº 1 joga contra o último, o nº 2 contra o penúltimo, e assim por diante.</p><table><tbody>'+rows+'</tbody></table><div class="seg">Circuito das eliminatórias: '+['Mini','Peter','Felt','Outro'].map(function(c){return '<button class="'+(S.circ===c?'':'sec')+'" data-c="'+c+'">'+c+'</button>';}).join('')+'</div><div class="linha"><button class="sec" id="voltar">◀ Apuramento</button><button id="gerar">Gerar quadro ▶</button></div></div>';
+  app.querySelectorAll('[data-up]').forEach(function(b){b.onclick=function(){var i=+b.dataset.up,a=S.seedOrder,t=a[i-1];a[i-1]=a[i];a[i]=t;guardar();render();};});
+  app.querySelectorAll('[data-dn]').forEach(function(b){b.onclick=function(){var i=+b.dataset.dn,a=S.seedOrder,t=a[i+1];a[i+1]=a[i];a[i]=t;guardar();render();};});
+  app.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){S.circ=b.dataset.c;guardar();render();};});
+  document.getElementById('voltar').onclick=function(){S.fase='qual';guardar(true);render();};
+  document.getElementById('gerar').onclick=function(){S.jg={};S.fase='quadro';guardar(true);render();};
+}
+
+function cls(v){var n=hv(v);return n==null?'':(n===1?'c-g':n===2?'c-r':'c-k');}
+function jogoHTML(m){
+  var bye=(m.a==='BYE'||m.b==='BYE');
+  if(bye){var q=m.a==='BYE'?m.b:m.a;return q&&q!=='BYE'?'<div class="jogo bye"><div class="lado"><div class="nm">'+esc(nome(q))+' — passa direto</div></div></div>':'';}
+  var r=jogoRes(m),pronto=!!(m.a&&m.b),g=S.jg[m.id]||{},L=g.l||m.l;
+  var comHoles=(r.jog>0||r.sd)&&!r.manual;
+  function lado(id,pts,ganhou){return '<div class="lado '+(r.w?(r.w===id?'venc':'perd'):'')+'"><div class="nm">'+(id?esc(nome(id)):'a definir…')+'</div>'+(pronto&&comHoles?'<div class="tot" style="min-width:30px">'+pts+'</div>':'')+(pronto&&!comHoles?'<button data-win="'+m.id+'|'+id+'" class="'+(r.w===id?'':'sec')+'">'+(r.w===id?'✔ Venceu':'Venceu')+'</button>':'')+'</div>';}
+  var st=!pronto?'':(r.estado==='fim'?'<div class="vs" style="color:#2ecc71;letter-spacing:0;font-size:12px;font-weight:800">✔ '+esc(nome(r.w))+' segue'+(r.txt?' · '+esc(r.txt):'')+'</div>':(r.jog||r.sd?'<div class="vs" style="letter-spacing:0">em jogo · '+r.jog+' buracos'+(r.sd?' · desempate':'')+'</div>':'<div class="vs">por jogar</div>'));
+  return '<div class="jogo"><div style="display:flex;justify-content:space-between;font-size:11px;color:#9db4d3;font-weight:800;letter-spacing:1px;margin-bottom:2px"><span>JOGO '+m.n+'</span><span>COMEÇA NA PISTA '+L+'</span></div>'+lado(m.a,r.sa)+lado(m.b,r.sb)+st+(pronto&&(comHoles||(!r.manual&&r.estado!=='fim'))?'<div style="margin-top:8px;text-align:right"><button class="sec" data-j="'+m.id+'" style="padding:7px 12px;font-size:12px;min-width:0">'+(comHoles?'Continuar buraco a buraco':'⛳ Buraco a buraco (opcional)')+'</button></div>':'')+'</div>';
+}
+function rQuadro(){
+  limparInvalidos();var R=estrutura(),h=aviso(),ch=campeao(R);
+  if(ch){var f=R[R.length-1][0],seg=venc(f)===f.a?f.b:f.a;
+    h+='<div class="card"><h2>🏅 Classificação final</h2><div class="podio"><div class="pod p1"><span>🥇</span>'+esc(nome(ch))+'</div><div class="pod"><span>🥈</span>'+esc(nome(seg))+'</div></div></div>';}
+  h+='<div class="card"><h2>4 · Eliminatórias<small>quem vence, segue</small></h2><p class="ajuda">Toca em <b>Venceu</b> no jogador que ganhou. Ele segue para o jogo seguinte e o outro fica por ali.</p><div class="rondas">';
+  R.forEach(function(rd,i){var vis=rd.map(jogoHTML).join('');if(!vis)return;h+='<div class="ronda"><h3>'+nomeRonda(i,R.length)+'</h3>'+vis+'</div>';});
+  h+='</div></div><div class="card noprint"><h2>Enviar</h2><div class="linha"><button id="copiar">📋 Copiar resultados</button><button class="sec" id="partilhar">📤 Partilhar</button><button class="sec" id="imprimir">🖨 Imprimir</button></div><div class="linha"><button class="sec" id="bseed">◀ Voltar às cabeças de série</button></div></div>';
+  app.innerHTML=h;
+  app.querySelectorAll('[data-j]').forEach(function(b){b.onclick=function(){abrirJogo(b.dataset.j);};});
+  app.querySelectorAll('[data-win]').forEach(function(b){b.onclick=function(){
+    var a=b.dataset.win.split('|'),m=achar(a[0]);if(!m)return;var R=rec(m);
+    if(R.man===a[1]){if(!confirm('Anular o vencedor deste jogo? Os jogos seguintes que dependem dele também serão limpos.'))return;delete R.man;}
+    else{if(R.man&&!confirm('Mudar o vencedor deste jogo? Os jogos seguintes que dependem dele serão limpos.'))return;R.man=a[1];}
+    guardar(true);limparInvalidos();render();};});
+  document.getElementById('copiar').onclick=function(){copiar(resumo());};
+  document.getElementById('partilhar').onclick=function(){var t=resumo();if(navigator.share){navigator.share({title:'Taça de Vizela',text:t}).catch(function(){});}else copiar(t);};
+  document.getElementById('imprimir').onclick=function(){window.print();};
+  document.getElementById('bseed').onclick=function(){if(confirm('Voltar atrás apaga todos os jogos das eliminatórias (fica uma cópia em “Versões guardadas”). Continuar?')){guardar(true);S.jg={};S.fase='seed';guardar(true);render();}};
+}
+
+/* ---------- Folha de jogo (tacadas buraco a buraco) ---------- */
+var curJogo=null,sheet=document.createElement('div');
+sheet.id='sheet';sheet.style.cssText='position:fixed;inset:0;background:#07142a;z-index:50;overflow:auto;display:none;padding-bottom:90px';document.body.appendChild(sheet);
+function abrirJogo(id){curJogo=id;sheet.style.display='block';document.body.style.overflow='hidden';renderFolha();}
+function fecharJogo(){curJogo=null;sheet.style.display='none';document.body.style.overflow='';render();}
+function renderFolha(foco){
+  var m=achar(curJogo);if(!m||!m.a||!m.b){fecharJogo();return;}
+  var r=jogoRes(m),g=S.jg[m.id]||{},L=g.l||m.l,A=g.a||[],B=g.b||[],h='';
+  var banner=r.estado==='fim'?'<div class="alerta" style="font-size:15px;font-weight:800">✔ '+esc(nome(r.w))+' venceu · '+esc(r.txt)+'</div>':'';
+  h+='<header style="position:sticky;top:0"><h1 style="font-size:15px">Jogo '+m.n+' · '+esc(S.circ)+'</h1><p>Começa na pista <input type="number" id="lane" min="1" max="18" value="'+L+'" style="width:64px;display:inline-block;padding:4px 6px;font-size:14px;text-align:center"></p></header><main>'+banner;
+  h+='<div class="card" style="text-align:center"><div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center"><div style="font-weight:900;font-size:15px">'+esc(nome(m.a))+'</div><div style="font-size:38px;font-weight:900;color:var(--gold)">'+r.sa+' – '+r.sb+'</div><div style="font-weight:900;font-size:15px">'+esc(nome(m.b))+'</div></div><div class="ajuda" style="margin:6px 0 0">'+(r.estado==='fim'?'Jogo terminado':r.sd?'Empatados nos 18 buracos — desempate buraco a buraco':'Quem fizer menos tacadas no buraco ganha o buraco')+'</div></div>';
+  h+='<div class="card"><div style="display:grid;grid-template-columns:62px 1fr 1fr 58px;gap:6px;align-items:center;font-size:11px;color:#9db4d3;font-weight:800;text-transform:uppercase;margin-bottom:6px"><span>Buraco</span><span style="text-align:center">'+esc(nome(m.a))+'</span><span style="text-align:center">'+esc(nome(m.b))+'</span><span style="text-align:center">Marcador</span></div>';
+  var sa=0,sb=0,fim=false;
+  for(var i=0;i<18;i++){
+    var va=hv(A[i]),vb=hv(B[i]),lane=((L-1+i)%18)+1,desat=fim;
+    if(va!=null&&vb!=null&&!desat){if(va<vb)sa++;else if(vb<va)sb++;}
+    var d=sa-sb,rem=18-(i+1),marc=(va!=null&&vb!=null&&!desat)?(d===0?'EMP':(d>0?'◀ '+d:(-d)+' ▶')):'';
+    if(!desat&&va!=null&&vb!=null&&Math.abs(d)>rem)fim=true;
+    h+='<div style="display:grid;grid-template-columns:62px 1fr 1fr 58px;gap:6px;align-items:center;margin-bottom:6px;'+(desat?'opacity:.3':'')+'"><div style="font-size:12px;font-weight:800;line-height:1.2">'+(i+1)+'º<br><span style="color:#9db4d3;font-weight:600">pista '+lane+'</span></div><input type="number" inputmode="numeric" min="1" max="7" data-h="a|'+i+'" value="'+esc(A[i]==null?'':A[i])+'" class="'+cls(A[i])+'" '+(desat?'disabled':'')+' style="text-align:center;font-size:20px;font-weight:900;padding:9px 2px;border-width:2px"><input type="number" inputmode="numeric" min="1" max="7" data-h="b|'+i+'" value="'+esc(B[i]==null?'':B[i])+'" class="'+cls(B[i])+'" '+(desat?'disabled':'')+' style="text-align:center;font-size:20px;font-weight:900;padding:9px 2px;border-width:2px"><div style="text-align:center;font-weight:900;font-size:13px;color:'+(marc==='EMP'?'#9db4d3':'#f4c862')+'">'+marc+'</div></div>';
+  }
+  if(r.sd){
+    var SD=g.sa2||[],SB=g.sb2||[],n=0;while(n<60&&hv(SD[n])!=null&&hv(SB[n])!=null&&hv(SD[n])===hv(SB[n]))n++;
+    var ate=Math.min(60,n+1);h+='<h3 style="margin:12px 0 6px;color:#f4c862;letter-spacing:2px;font-size:12px">DESEMPATE · A PARTIR DA PISTA '+L+'</h3>';
+    for(var k=0;k<ate;k++){h+='<div style="display:grid;grid-template-columns:62px 1fr 1fr 58px;gap:6px;align-items:center;margin-bottom:6px"><div style="font-size:12px;font-weight:800">Extra '+(k+1)+'<br><span style="color:#9db4d3;font-weight:600">pista '+(((L-1+k)%18)+1)+'</span></div><input type="number" inputmode="numeric" min="1" max="7" data-h="sa|'+k+'" value="'+esc(SD[k]==null?'':SD[k])+'" class="'+cls(SD[k])+'" style="text-align:center;font-size:20px;font-weight:900;padding:9px 2px;border-width:2px"><input type="number" inputmode="numeric" min="1" max="7" data-h="sb|'+k+'" value="'+esc(SB[k]==null?'':SB[k])+'" class="'+cls(SB[k])+'" style="text-align:center;font-size:20px;font-weight:900;padding:9px 2px;border-width:2px"><div></div></div>';}
+  }
+  h+='</div><div class="card"><details><summary style="cursor:pointer;font-weight:800;font-size:14px">Decidir manualmente (sem registar buracos)</summary><p class="ajuda" style="margin-top:8px">Usa só se o jogo foi feito no papel. O vencedor segue, mas fica sem marcador.</p><div class="linha"><button class="sec" data-man="'+m.a+'">'+esc(nome(m.a))+' venceu</button><button class="sec" data-man="'+m.b+'">'+esc(nome(m.b))+' venceu</button></div>'+(g.man?'<div class="linha"><button class="perig" id="semman">Anular decisão manual</button></div>':'')+'</details></div><div class="linha"><button class="perig" id="limpar">Limpar este jogo</button><button id="fechar2">✔ Fechar folha</button></div></main>';
+  sheet.innerHTML=h;
+  sheet.querySelectorAll('input[data-h]').forEach(function(inp){inp.onchange=function(){
+    var a=inp.dataset.h.split('|'),R=rec(m),k=+a[1],v=inp.value;
+    if(v!==''&&hv(v)==null){alert('Tacadas por buraco: entre 1 e 7.');inp.value='';return;}
+    var arr=a[0]==='a'?R.a:a[0]==='b'?R.b:a[0]==='sa'?R.sa2:R.sb2;arr[k]=v===''?'':Number(v);
+    guardar(true);var ids=[].slice.call(sheet.querySelectorAll('input[data-h]:not([disabled])')),idx=ids.indexOf(inp);
+    var y=sheet.scrollTop;renderFolha();sheet.scrollTop=y;
+    var nx=[].slice.call(sheet.querySelectorAll('input[data-h]:not([disabled])'));if(nx[idx+1])nx[idx+1].focus();};});
+  document.getElementById('lane').onchange=function(){var v=parseInt(this.value,10);if(!(v>=1&&v<=18)){this.value=L;return;}rec(m).l=v;guardar(true);renderFolha();};
+  sheet.querySelectorAll('[data-man]').forEach(function(b){b.onclick=function(){if(!confirm('Registar '+nome(b.dataset.man)+' como vencedor deste jogo?'))return;var R=rec(m);R.man=b.dataset.man;guardar(true);limparInvalidos();renderFolha();};});
+  var sm=document.getElementById('semman');if(sm)sm.onclick=function(){var R=rec(m);delete R.man;guardar(true);limparInvalidos();renderFolha();};
+  document.getElementById('limpar').onclick=function(){if(confirm('Apagar todas as tacadas deste jogo e dos jogos que dependem dele?')){delete S.jg[m.id];guardar(true);limparInvalidos();renderFolha();}};
+  document.getElementById('fechar2').onclick=fecharJogo;
+}
+
+function resumo(){
+  var L=['TAÇA DE VIZELA — Resultados','Gerado em '+new Date().toLocaleString('pt-PT'),'','APURAMENTO (2 voltas de 18 buracos)'];
+  var o=ordenar();o.com.forEach(function(p,i){L.push((i+1)+'. '+p.name+' — '+validaV(p.v1)+' ('+(tipoV(p,1)==='M'?'Mini':'Peter')+') + '+validaV(p.v2)+' ('+(tipoV(p,2)==='M'?'Mini':'Peter')+') = '+total(p));});
+  o.sem.forEach(function(p){L.push('— '+p.name+' (incompleto'+((p.v1||p.v2)?': '+(p.v1||'-')+' / '+(p.v2||'-'):'')+')');});
+  S.players.filter(function(p){return p.out;}).forEach(function(p){L.push('✕ '+p.name+' (não jogou)');});
+  if(S.fase==='quadro'){limparInvalidos();var R=estrutura();L.push('');L.push('ELIMINATÓRIAS');
+    R.forEach(function(rd,i){L.push('');L.push(nomeRonda(i,R.length).toUpperCase());
+      rd.forEach(function(m){if(m.a==='BYE'&&m.b==='BYE')return;
+        if(m.a==='BYE'||m.b==='BYE')return;
+        var r=jogoRes(m);L.push('• Jogo '+m.n+': '+nome(m.a)+' vs '+nome(m.b)+(r.estado==='fim'?' → venceu '+nome(r.w)+(r.txt?' ('+r.txt+')':''):(r.jog?' → em jogo '+r.sa+'–'+r.sb:' → por jogar')));});});
+    var ch=campeao(R);if(ch){var f=R[R.length-1][0],seg=venc(f)===f.a?f.b:f.a;L.push('');L.push('🥇 '+nome(ch));L.push('🥈 '+nome(seg));}}
+  return L.join('\n');
+}
+function snapshotPublico(){
+  var pub={titulo:'Taça de Vizela',fase:S.fase,circ:S.circ,apuramento:[],rondas:[],campeao:null,finalista:null,hora:new Date().toISOString()};
+  var lista;
+  if((S.fase==='seed'||S.fase==='quadro')&&S.seedOrder&&S.seedOrder.length){lista=S.seedOrder.map(pl).filter(Boolean);}
+  else{lista=ordenar().com;}
+  lista.forEach(function(p,i){pub.apuramento.push({pos:i+1,nome:p.name,v1:validaV(p.v1),v2:validaV(p.v2),t1:tipoV(p,1),t2:tipoV(p,2),total:total(p)});});
+  if(S.fase==='quadro'){
+    var R=estrutura();
+    R.forEach(function(rd,i){var jogos=[];
+      rd.forEach(function(m){if(m.a==='BYE'||m.b==='BYE')return;var r=jogoRes(m);
+        jogos.push({n:m.n,l:(S.jg[m.id]&&S.jg[m.id].l)||m.l,a:m.a?nome(m.a):null,b:m.b?nome(m.b):null,w:r.w?nome(r.w):null,estado:r.estado,sa:r.sa,sb:r.sb,txt:(r.txt||'').replace(/&amp;/g,'&')});});
+      if(jogos.length)pub.rondas.push({nome:nomeRonda(i,R.length),jogos:jogos});});
+    var ch=campeao(R);if(ch){var f=R[R.length-1][0];pub.campeao=nome(ch);pub.finalista=nome(venc(f)===f.a?f.b:f.a);}
+  }
+  return pub;
+}
+function copiar(t){
+  function fim(ok){if(ok)alert('Resultados copiados. Cola no WhatsApp ou no email.');else alert('Não consegui copiar automaticamente. Seleciona o texto da caixa e copia.');}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){fim(true);},function(){fb(t,fim);});}else fb(t,fim);}
+function fb(t,fim){var ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;top:0;left:0;width:90%;height:50%;z-index:99;font-size:14px';document.body.appendChild(ta);ta.focus();ta.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}if(ok){document.body.removeChild(ta);fim(true);}else{fim(false);ta.onblur=function(){if(ta.parentNode)ta.parentNode.removeChild(ta);};}}
+
+/* ---------- Segurança: ficheiro, versões guardadas, recomeçar ---------- */
+function segurancaHTML(){
+  var n=lerBaks().length;
+  return '<div class="card noprint" id="seg"><h2>🛟 Segurança dos dados</h2><p class="ajuda">Tudo é guardado automaticamente neste aparelho, em várias cópias. Mesmo assim, <b>descarrega o ficheiro de segurança de vez em quando</b>: se algo correr mal, carregas o ficheiro e recuperas tudo.</p><div class="linha"><button id="dl">💾 Descarregar ficheiro de segurança</button><button class="sec" id="up">📂 Carregar ficheiro</button></div><input type="file" id="fup" accept=".json,application/json" style="display:none"><div class="linha"><button class="sec" id="vers">🕘 Versões guardadas ('+n+')</button><button class="perig" id="reset">🗑 Recomeçar</button></div><div id="verslista"></div></div>';
+}
+function descrever(b){var f={setup:'Atletas',qual:'Apuramento',seed:'Cabeças de série',quadro:'Eliminatórias'}[b.f]||b.f;return new Date(b.t).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · '+f+' · '+b.n+' atletas';}
+function ligarSeguranca(){
+  document.getElementById('dl').onclick=function(){
+    var js=JSON.stringify(S),blob=new Blob([js],{type:'application/json'}),a=document.createElement('a');
+    var d=new Date(),pad=function(x){return String(x).padStart(2,'0');};
+    a.href=URL.createObjectURL(blob);a.download='taca-vizela-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+'.json';
+    document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);document.body.removeChild(a);},500);};
+  document.getElementById('up').onclick=function(){document.getElementById('fup').click();};
+  document.getElementById('fup').onchange=function(ev){var f=ev.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!validoS(o))throw 0;if(!confirm('Substituir os dados atuais pelos do ficheiro? (A versão atual fica guardada em “Versões guardadas”.)'))return;guardar(true);S=o;aviso0='';guardar(true);render();}catch(e){alert('Ficheiro inválido.');}};r.readAsText(f);};
+  document.getElementById('vers').onclick=function(){
+    var b=lerBaks(),el=document.getElementById('verslista');
+    if(!b.length){el.innerHTML='<p class="ajuda" style="margin-top:8px">Ainda não há versões guardadas.</p>';return;}
+    el.innerHTML=b.slice().reverse().slice(0,15).map(function(x,i){return '<div class="bak"><span>'+esc(descrever(x))+'</span><button class="sec" data-rb="'+(b.length-1-i)+'">Restaurar</button></div>';}).join('');
+    el.querySelectorAll('[data-rb]').forEach(function(btn){btn.onclick=function(){var x=lerBaks()[+btn.dataset.rb];if(!x)return;if(!confirm('Restaurar a versão das '+descrever(x)+'? A versão atual fica guardada.'))return;try{var o=JSON.parse(x.js);if(!validoS(o))throw 0;guardar(true);S=o;aviso0='';guardar(true);render();}catch(e){alert('Esta versão está danificada.');}};});};
+  document.getElementById('reset').onclick=function(){if(confirm('Recomeçar do zero? Os dados atuais ficam guardados em “Versões guardadas”.')&&confirm('Tens a certeza?')){guardar(true);S=novo();aviso0='';guardar(true);render();}};
+}
+
+/* ---------- Arranque ---------- */
+if(/[?&]modo=programa/.test(location.search))document.body.classList.add('prog');
+S=carregar();
+function arrancar(){
+  if(!S)S=novo();
+  var ids={};S.players.forEach(function(p){ids[p.id]=1;});S.seedOrder=(S.seedOrder||[]).filter(function(i){return ids[i];});
+  if(!S.tipo)S.tipo=['M','M'];if(!S.jg)S.jg={};if(!S.circ)S.circ='Mini';if(S.jogos){Object.keys(S.jogos).forEach(function(k){if(!S.jg[k])S.jg[k]={pa:null,pb:null,man:S.jogos[k],a:[],b:[],sa2:[],sb2:[]};});delete S.jogos;}
+  if(!S._t)S._t=Date.now();ultimoCmp=JSON.stringify(S,function(k,v){return k==='_t'?undefined:v;});
+  render();guardar(true);
+}
+if(S){arrancar();}
+else{idbGet(function(js){try{if(js){var o=JSON.parse(js);if(validoS(o)){S=o;aviso0='Dados recuperados da cópia de segurança interna do navegador.';}}}catch(e){}arrancar();});}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+setTimeout(function(){var t=document.getElementById('nuvemTxt');if(t&&/A ligar/.test(t.textContent)){t.textContent='☁ Sem ligação ao sistema — a guardar só neste aparelho';document.getElementById('nuvem').className='nuvem er';}},7000);
+document.addEventListener('visibilitychange',function(){if(document.hidden&&S)guardar();});
+window.addEventListener('pagehide',function(){if(S)guardar();});
+window.__taca={get S(){return S},avisoInner:avisoInner,snapshot:snapshotPublico,pronto:function(){return !!S;},
+  vazio:function(){return !S||(!S.players.length&&S.fase==='setup');},
+  aplicar:function(o){guardar(true);S=o;aviso0='';arrancar();},
+  resumo:resumo,estrutura:estrutura,render:render,jogoRes:jogoRes,abrirJogo:abrirJogo,setRoster:function(r){ROSTER=r;}};
+})();
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const CFG={apiKey:"AIzaSyBZEkEaZ1lb1O2mFLnlCV6pulBq4cDjAqQ",authDomain:"vizelgolfe-portal.firebaseapp.com",databaseURL:"https://vizelgolfe-portal-default-rtdb.europe-west1.firebasedatabase.app",projectId:"vizelgolfe-portal",storageBucket:"vizelgolfe-portal.firebasestorage.app",messagingSenderId:"651151089287",appId:"1:651151089287:web:d7f044bbb6c64f2e8fa222"};
+const ADMIN='pId7gclO7OUpwwIjSr2cXOZvhq43';
+const $=id=>document.getElementById(id);
+let auth,fs,ligado=false,tm=null,enviando=false,pendente=false,reconc=false;
+function ui(txt,cls){$('nuvemTxt').textContent=txt;$('nuvem').className='nuvem '+(cls||'');const a=$('avisoNuvem');if(a&&window.__taca)a.innerHTML=window.__taca.avisoInner();}
+function hora(){return new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+try{
+  const app=initializeApp(CFG);auth=getAuth(app);fs=getFirestore(app);
+  onAuthStateChanged(auth,u=>{
+    if(u&&u.uid===ADMIN){ligado=true;window.__nuvemOk=true;$('nuvemBtn').style.display='none';ui('☁ Ligado ao sistema…','ok');reconciliar();}
+    else{ligado=false;window.__nuvemOk=false;$('nuvemBtn').textContent='Entrar';$('nuvemBtn').style.display='';ui('☁ Só neste aparelho (não ligado ao sistema)','');}
+  });
+}catch(e){ui('☁ Sem ligação ao sistema — a guardar só neste aparelho','er');}
+function aguardar(){return new Promise(r=>{let n=0;(function t(){if(window.__taca&&window.__taca.pronto())return r(true);if(++n>100)return r(false);setTimeout(t,100);})();});}
+async function reconciliar(){
+  if(reconc)return;reconc=true;
+  try{
+    if(!(await aguardar()))throw new Error('local');
+    const snap=await getDoc(doc(fs,'sis','taca'));
+    const T=window.__taca;
+    if(!snap.exists()){if(!T.vazio())await enviar();else ui('☁ Ligado ao sistema · ainda sem dados','ok');return;}
+    const c=snap.data();let co=null;try{co=JSON.parse(c.estadoJson);}catch(e){}
+    if(!co){await enviar();return;}
+    if(T.vazio()){T.aplicar(co);ui('☁ Dados carregados do sistema · '+hora(),'ok');return;}
+    const cT=co._t||0,lT=T.S._t||0;
+    if(cT===lT){ui('☁ Sincronizado com o sistema · '+hora(),'ok');return;}
+    if(lT>cT){await enviar();return;}
+    const quando=new Date(cT).toLocaleString('pt-PT');
+    if(confirm('No sistema Vizelgolfe existe uma versão MAIS RECENTE da Taça ('+quando+', '+(co.players||[]).length+' atletas).\n\nOK = usar a versão do sistema\nCancelar = manter a deste aparelho e enviá-la para o sistema\n\n(A versão que não escolheres fica guardada em “Versões guardadas”.)')){T.aplicar(co);ui('☁ Versão do sistema carregada · '+hora(),'ok');}
+    else{await enviar(true);}
+  }catch(e){ui('☁ Não consegui ler o sistema ('+((e&&e.code)||e.message||'erro')+') — a guardar neste aparelho','er');}
+  finally{reconc=false;}
+}
+async function enviar(forcar){
+  if(!ligado||!window.__taca||!window.__taca.pronto())return;
+  if(enviando){pendente=true;return;}
+  enviando=true;
+  try{
+    const T=window.__taca,S=T.S;
+    await setDoc(doc(fs,'sis','taca'),{estadoJson:JSON.stringify(S),pub:JSON.parse(JSON.stringify(T.snapshot())),_t:S._t||Date.now(),atualizadoEm:new Date().toISOString(),jogadores:S.players.length,fase:S.fase});
+    ui('☁ Sincronizado com o sistema · '+hora(),'ok');
+  }catch(e){ui('⚠ Sistema não atualizado ('+((e&&e.code)||'erro')+') — está guardado neste aparelho','er');}
+  enviando=false;if(pendente){pendente=false;agendar();}
+}
+function agendar(){clearTimeout(tm);tm=setTimeout(enviar,1500);}
+window.__tacaPush=function(){if(ligado&&!reconc)agendar();};
+window.addEventListener('pagehide',()=>{if(ligado)enviar();});
+$('nuvemBtn').onclick=()=>{$('lgMsg').textContent='';$('modalLogin').style.display='flex';$('lgEm').focus();};
+$('lgCancel').onclick=()=>{$('modalLogin').style.display='none';};
+$('lgOk').onclick=async()=>{
+  try{const c=await signInWithEmailAndPassword(auth,$('lgEm').value.trim(),$('lgPw').value);
+    if(c.user.uid!==ADMIN){await signOut(auth);throw new Error('nao-admin');}
+    $('modalLogin').style.display='none';$('lgPw').value='';}
+  catch(e){$('lgMsg').textContent='Email ou password incorretos, ou esta conta não é de administrador.';}
+};
+</script>
+</body>
+</html>
