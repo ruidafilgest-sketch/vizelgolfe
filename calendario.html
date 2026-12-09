@@ -83,6 +83,8 @@ h1 b{color:var(--gold)}
 .foot{margin-top:40px;text-align:center;color:var(--tx2);font-size:12px;line-height:1.7}
 .foot b{color:var(--tx)}
 @media(max-width:560px){.ev{flex-wrap:wrap}.lg{width:52px;height:52px}.db{min-width:62px}.nm{font-size:17px}.next .big{font-size:44px}}
+/* EMBUTIDO NO PORTAL */
+.embed{background:var(--bg)}.embed .wrap{padding:0 10px 30px}.embed .hero{padding:12px 0 4px}.embed .hero img.logo{width:54px;height:54px}.embed .kick,.embed .sub,.embed .stripe,.embed .foot .pt{display:none}.embed h1{font-size:30px;margin-top:2px}.embed #bPortal{display:none}.embed .next{margin-top:12px}
 /* PRINT */
 @media print{
  :root{--bg:#fff;--bg2:#fff;--card:#fff;--line:#222;--tx:#000;--tx2:#000}
@@ -118,7 +120,7 @@ h1 b{color:var(--gold)}
       <span class="spacer"></span>
       <button class="btn" id="bIcs">📲 Adicionar ao telemóvel (.ics)</button>
       <button class="btn" onclick="window.print()">🖨️ Imprimir</button>
-      <a class="btn" href="portal-socios.html">🏌️ Portal do Sócio</a>
+      <a class="btn" id="bPortal" href="portal-socios.html">🏌️ Portal do Sócio</a>
     </div>
   </div>
 
@@ -168,6 +170,7 @@ const MS=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ
 const WD=['dom','seg','ter','qua','qui','sex','sáb'];
 const COL=k=>`var(--${k})`;
 let filtro='ALL',showPast=false,vista='L';
+const EMB=/[?&]embed/.test(location.search);if(EMB)document.body.classList.add('embed');
 const hoje=new Date();hoje.setHours(0,0,0,0);
 const D=s=>new Date(s+'T12:00:00');
 const fim=e=>D(e.d2||e.d1);
@@ -188,7 +191,7 @@ function card(e){
     blk=`<div class="db"><div class="d">${dd}</div><div class="m">${MS[a.getMonth()]}</div><div class="w">${WD[a.getDay()]}${e.d2&&e.d2!==e.d1?' – '+WD[b.getDay()]:''}</div></div>`;
   }else blk=`<div class="db"><div class="d">?</div><div class="m">${e.m>=0?MS[e.m]:'—'}</div><div class="w">a designar</div></div>`;
   const lg=e.logo?`<div class="lg"><img src="${e.logo}" alt="" onerror="this.parentNode.style.display='none'"></div>`:`<div class="lg ph">${e.cat==='INT'?'🌍':e.cat==='TACA'?'🏆':e.cat==='OPEN'?'🏖️':'🏌️'}</div>`;
-  const ins=e.insc?`<span class="ok">✅ INSCRIÇÃO NO PORTAL DO SÓCIO</span><a href="portal-socios.html">Inscrever-me ➜</a>`:`<span class="no">ℹ️ Informativo · inscrição pela FPM / federações</span>`;
+  const ins=e.insc?`<span class="ok">✅ INSCRIÇÃO NO PORTAL DO SÓCIO</span>${EMB?`<a href="#" onclick="parent.postMessage({vzgCal:'inscrever'},'*');return false">Inscrever-me ➜</a>`:`<a href="portal-socios.html">Inscrever-me ➜</a>`}`:`<span class="no">ℹ️ Informativo · inscrição pela FPM / federações</span>`;
   return `<div class="ev ${isPast(e)?'past':''} ${e.d1?'':'tbd'}" id="e${e.id}" style="--c:${COL(e.cat)}">${blk}${lg}
    <div class="bd"><span class="tag ${red}">${c.t.toUpperCase()}</span>
    <div class="nm">${e.n}</div>

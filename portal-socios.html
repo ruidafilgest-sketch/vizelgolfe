@@ -609,7 +609,9 @@ input,select,textarea{color:#f2f6ff}
 
     <!-- ── TORNEIOS ── -->
     <div class="s-section" id="s-sec-torneios">
-      <a href="calendario.html" target="_blank" rel="noopener" style="display:block;text-decoration:none;margin-bottom:12px;padding:14px 16px;border-radius:12px;background:linear-gradient(135deg,#0f2a63,#1d4ed8);border:2px solid #f0a030;color:#fff;font-weight:800;letter-spacing:.5px">📅 CALENDÁRIO OFICIAL 2027 — provas da FPM e torneios de clubes <span style="float:right">Abrir ➜</span></a>
+      <button id="soc-cal-btn" onclick="toggleCalTorn('soc')" style="display:block;width:100%;text-align:left;cursor:pointer;margin-bottom:12px;padding:14px 16px;border-radius:12px;background:linear-gradient(135deg,#0f2a63,#1d4ed8);border:2px solid #f0a030;color:#fff;font-weight:800;letter-spacing:.5px;font-size:14px"><span id="soc-cal-txt">📅 CALENDÁRIO OFICIAL 2027 — provas da FPM e torneios de clubes</span> <span style="float:right" id="soc-cal-go">Abrir ➜</span></button>
+      <div id="soc-cal-wrap" style="display:none"></div>
+      <div id="soc-torn-main">
       <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap">
         <button class="s-tab active" id="storn-btn-todos" onclick="setSocioTornFilter('todos',this)" style="border:1px solid var(--border2);border-radius:20px;padding:6px 14px">Todos</button>
         <button class="s-tab" id="storn-btn-aberto" onclick="setSocioTornFilter('aberto',this)" style="border:1px solid var(--border2);border-radius:20px;padding:6px 14px">Abertas</button>
@@ -617,6 +619,7 @@ input,select,textarea{color:#f2f6ff}
       </div>
       <select id="socio-filter-torneios" style="display:none"><option value="todos">Todos</option><option value="aberto">Abertas</option><option value="inscrito">Os meus</option></select>
       <div id="socio-torneios-list"></div>
+      </div>
     </div>
 
     <!-- ── PERFIL ── -->
@@ -1411,8 +1414,10 @@ input,select,textarea{color:#f2f6ff}
           <h2 style="font-family:'Bebas Neue';font-size:28px;color:var(--accent);letter-spacing:2px">🏆 Torneios e Competições</h2>
           <p style="font-size:13px;color:var(--text2);margin-top:2px">Gere torneios e confirma inscrições dos sócios</p>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-outline" href="calendario.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">📅 Calendário oficial 2027</a><button class="btn btn-outline" onclick="abrirImportCal2027()">📥 Importar calendário 2027</button><button class="btn btn-accent" onclick="openModalTorneio()">+ Novo Torneio</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-outline" id="adm-cal-btn" onclick="toggleCalTorn('adm')">📅 Calendário 2027</button><button class="btn btn-outline" onclick="abrirImportCal2027()">📥 Importar calendário 2027</button><button class="btn btn-accent" onclick="openModalTorneio()">+ Novo Torneio</button></div>
       </div>
+      <div id="adm-cal-wrap" style="display:none"></div>
+      <div id="adm-torn-main">
       <div class="stats-grid" style="margin-bottom:20px">
         <div class="stat-card"><div class="val" id="torn-stat-total" style="font-size:32px">—</div><div class="lbl">Total Torneios</div></div>
         <div class="stat-card"><div class="val" id="torn-stat-abertos" style="font-size:32px;color:var(--green)">—</div><div class="lbl">Inscrições Abertas</div></div>
@@ -1420,6 +1425,7 @@ input,select,textarea{color:#f2f6ff}
         <div class="stat-card"><div class="val" id="torn-stat-inscritos" style="font-size:32px;color:var(--blue)">—</div><div class="lbl">Total Inscrições</div></div>
       </div>
       <div id="torn-lista-admin"></div>
+      </div>
     </div><!-- /page-torneios -->
 
     <!-- ── EXPORTAÇÃO ── -->
@@ -6256,6 +6262,29 @@ window.editarTorneio = function(key) {
   openModal('modal-torneio');
 };
 
+
+
+// ─── CALENDÁRIO 2027 EMBUTIDO ───────────────────────
+window.toggleCalTorn = function(modo){
+  const adm = modo==='adm';
+  const wrap = document.getElementById(adm?'adm-cal-wrap':'soc-cal-wrap');
+  const main = document.getElementById(adm?'adm-torn-main':'soc-torn-main');
+  if(!wrap||!main) return;
+  const abrir = wrap.style.display==='none';
+  if(abrir && !wrap.firstChild){
+    wrap.innerHTML='<iframe src="calendario.html?embed=1" title="Calendário 2027" style="width:100%;height:calc(100vh - 170px);min-height:620px;border:1px solid var(--border2);border-radius:14px;background:#070f1d"></iframe>';
+  }
+  wrap.style.display = abrir?'block':'none';
+  main.style.display = abrir?'none':'';
+  if(adm){ const b=document.getElementById('adm-cal-btn'); if(b) b.textContent = abrir?'🏆 Voltar aos torneios':'📅 Calendário 2027'; }
+  else { const t=document.getElementById('soc-cal-txt'),g=document.getElementById('soc-cal-go');
+    if(t) t.textContent = abrir?'🏆 VOLTAR À LISTA DE INSCRIÇÕES':'📅 CALENDÁRIO OFICIAL 2027 — provas da FPM e torneios de clubes';
+    if(g) g.textContent = abrir?'⬅':'Abrir ➜'; }
+};
+window.addEventListener('message', e => {
+  if(e.origin!==location.origin || !e.data || e.data.vzgCal!=='inscrever') return;
+  ['soc','adm'].forEach(m=>{ const w=document.getElementById(m+'-cal-wrap'); if(w && w.style.display!=='none') toggleCalTorn(m); });
+});
 
 // ─── IMPORTAR CALENDÁRIO 2027 ───────────────────────
 const CAL2027 = [
