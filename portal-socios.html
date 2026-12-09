@@ -609,6 +609,7 @@ input,select,textarea{color:#f2f6ff}
 
     <!-- ── TORNEIOS ── -->
     <div class="s-section" id="s-sec-torneios">
+      <a href="calendario.html" target="_blank" rel="noopener" style="display:block;text-decoration:none;margin-bottom:12px;padding:14px 16px;border-radius:12px;background:linear-gradient(135deg,#0f2a63,#1d4ed8);border:2px solid #f0a030;color:#fff;font-weight:800;letter-spacing:.5px">📅 CALENDÁRIO OFICIAL 2027 — provas da FPM e torneios de clubes <span style="float:right">Abrir ➜</span></a>
       <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap">
         <button class="s-tab active" id="storn-btn-todos" onclick="setSocioTornFilter('todos',this)" style="border:1px solid var(--border2);border-radius:20px;padding:6px 14px">Todos</button>
         <button class="s-tab" id="storn-btn-aberto" onclick="setSocioTornFilter('aberto',this)" style="border:1px solid var(--border2);border-radius:20px;padding:6px 14px">Abertas</button>
@@ -1410,7 +1411,7 @@ input,select,textarea{color:#f2f6ff}
           <h2 style="font-family:'Bebas Neue';font-size:28px;color:var(--accent);letter-spacing:2px">🏆 Torneios e Competições</h2>
           <p style="font-size:13px;color:var(--text2);margin-top:2px">Gere torneios e confirma inscrições dos sócios</p>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-outline" onclick="abrirImportCal2027()">📥 Importar calendário 2027</button><button class="btn btn-accent" onclick="openModalTorneio()">+ Novo Torneio</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-outline" href="calendario.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">📅 Calendário oficial 2027</a><button class="btn btn-outline" onclick="abrirImportCal2027()">📥 Importar calendário 2027</button><button class="btn btn-accent" onclick="openModalTorneio()">+ Novo Torneio</button></div>
       </div>
       <div class="stats-grid" style="margin-bottom:20px">
         <div class="stat-card"><div class="val" id="torn-stat-total" style="font-size:32px">—</div><div class="lbl">Total Torneios</div></div>
@@ -6265,12 +6266,12 @@ const CAL2027 = [
   {nome:'CNC — Campeonato Nacional de Clubes',tipo:'Nacional',local:'Portel',data:'2027-05-22',datafim:'2027-05-23',obs:'Homens: Feltgolfe\nOutros: Miniaturgolfe'},
   {nome:'MCP — 51º Torneio de Aniversário',tipo:'Clube',local:'Oeiras',data:'2027-06-05',datafim:'2027-06-06',obs:''},
   {nome:'3ª Jornada CNI — VZG',tipo:'Nacional',local:'Vizela',data:'2027-06-19',datafim:'2027-06-20',obs:'Grupo A (Homens, Senhoras e Juniores): Minigolfe\nGrupo B (Seniores M/F e Veteranos Homens): Petergolfe'},
-  {nome:'CMP — Torneio de Clube',tipo:'Clube',local:'',data:'2027-06-26',datafim:'2027-06-27',obs:''},
-  {nome:'NFC — Torneio de Clube',tipo:'Clube',local:'',data:'2027-07-17',datafim:'2027-07-18',obs:''},
-  {nome:'NFC — Torneio de Clube',tipo:'Clube',local:'',data:'2027-08-07',datafim:'2027-08-08',obs:''},
-  {nome:'MCL — Torneio de Clube',tipo:'Clube',local:'Lamego',data:'2027-09-04',datafim:'2027-09-05',obs:''},
+  {nome:'CMP — Torneio Minigolfe Porto',tipo:'Clube',local:'Porto',data:'2027-06-26',datafim:'2027-06-27',obs:''},
+  {nome:'NFC — Torneio Necessidades FC',tipo:'Clube',local:'Barcelos',data:'2027-07-17',datafim:'2027-07-18',obs:''},
+  {nome:'NFC — Torneio Necessidades FC',tipo:'Clube',local:'Barcelos',data:'2027-08-07',datafim:'2027-08-08',obs:''},
+  {nome:'MCL — Torneio Minigolfe Clube Lamego',tipo:'Clube',local:'Lamego',data:'2027-09-04',datafim:'2027-09-05',obs:''},
   {nome:'Torneio Vizelgolfe',tipo:'Vizelgolfe',local:'Vizela',data:'2027-09-18',datafim:'2027-09-19',obs:''},
-  {nome:'ADA — Torneio de Clube',tipo:'Clube',local:'',data:'2027-10-02',datafim:'2027-10-03',obs:''},
+  {nome:'ADA — Torneio de Clube',tipo:'Clube',local:'Portel',data:'2027-10-02',datafim:'2027-10-03',obs:''},
   {nome:'VII Open de Portugal',tipo:'Open',local:'Vilamoura',data:'2027-11-13',datafim:'2027-11-14',obs:''},
   {nome:'WAGM (MOS)',tipo:'Internacional',local:'Czernica / POL',data:'2027-06-09',datafim:'2027-06-11',obs:'',info:true},
   {nome:'YEC — Campeonato da Europa de Jovens',tipo:'Internacional',local:'Landskrona / SWE',data:'2027-08-12',datafim:'2027-08-14',obs:'',info:true},
@@ -6609,7 +6610,7 @@ window.renderTorneisosSocio = function() {
 
   let lista = Object.entries(torneios).sort((a,b) => (a[1].data||'').localeCompare(b[1].data||''));
   // Torneios já terminados deixam de aparecer ao sócio (exceto se ele estava inscrito)
-  lista = lista.filter(([key,t]) => torneioEstadoEf(t) !== 'terminado' || torneiosInscritos.has(key));
+  if (filtro !== 'inscrito') lista = lista.filter(([key,t]) => torneioEstadoEf(t) !== 'terminado');
   if (filtro === 'aberto')   lista = lista.filter(([,t]) => torneioEstadoEf(t) === 'aberto');
   if (filtro === 'inscrito') lista = lista.filter(([key]) => torneiosInscritos.has(key));
 

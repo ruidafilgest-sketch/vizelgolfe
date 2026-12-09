@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendário Oficial 2027 · Vizelgolfe</title>
+<style>
+:root{--bg:#070f1d;--bg2:#0d1a30;--card:#13233d;--line:#243756;--tx:#f4f7fb;--tx2:#a9b8cf;--red:#f0a030;--gold:#f0a030;--blue:#1d4ed8;
+--CNI:#f0a030;--CNC:#4f8cff;--TACA:#b388ff;--OPEN:#22d3ee;--CLUBE:#34d399;--VZG:#f3e2a9;--INT:#9aa8bd}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;background:radial-gradient(1200px 600px at 80% -10%,#1a2f57 0,transparent 60%),var(--bg);color:var(--tx);min-height:100vh;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 60px}
+/* HERO */
+.hero{position:relative;text-align:center;padding:34px 12px 22px}
+.hero img.logo{width:92px;height:92px;border-radius:50%;background:#fff;padding:3px;box-shadow:0 0 0 3px var(--gold),0 10px 30px rgba(0,0,0,.5)}
+.kick{margin-top:14px;font-size:12px;letter-spacing:3px;color:var(--tx2);font-weight:700}
+h1{font-size:clamp(34px,8vw,64px);letter-spacing:6px;font-weight:900;line-height:1;margin-top:6px}
+h1 b{color:var(--gold)}
+.sub{margin-top:8px;color:var(--tx2);font-size:14px}
+.stripe{height:5px;margin:18px auto 0;max-width:420px;border-radius:5px;background:linear-gradient(90deg,#1d4ed8,var(--gold),#1d4ed8)}
+/* NEXT */
+.next{margin:22px 0 8px;border-radius:18px;padding:18px 20px;background:linear-gradient(135deg,#0f2a63 0,#1d4ed8 100%);border:2px solid var(--gold);box-shadow:0 14px 34px rgba(29,78,216,.35);display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.next .big{font-size:54px;font-weight:900;line-height:1;min-width:92px;text-align:center}
+.next .big small{display:block;font-size:11px;letter-spacing:2px;font-weight:700;opacity:.85}
+.next .t1{font-size:11px;letter-spacing:2px;font-weight:800;opacity:.85}
+.next .t2{font-size:22px;font-weight:900;margin-top:2px}
+.next .t3{font-size:14px;opacity:.92;margin-top:2px}
+/* TOOLS */
+.tools{position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 70%,transparent);padding:12px 0 10px;margin-top:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:var(--bg2);color:var(--tx);padding:8px 14px;border-radius:30px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px;transition:.15s}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip.on{background:var(--tx);color:#07101f;border-color:var(--tx)}
+.chip:hover{transform:translateY(-1px)}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{background:var(--bg2);color:var(--tx2);border:0;padding:8px 16px;font-weight:800;font-size:13px;cursor:pointer}
+.seg button.on{background:var(--gold);color:#07101f}
+.btn{background:var(--bg2);border:1.5px solid var(--line);color:var(--tx);padding:8px 14px;border-radius:12px;font-weight:800;font-size:13px;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--gold)}
+.spacer{flex:1}
+/* MONTH LIST */
+.month{margin-top:26px}
+.mh{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--line);padding-bottom:6px;margin-bottom:12px}
+.mh h2{font-size:26px;letter-spacing:3px;font-weight:900;text-transform:uppercase}
+.mh span{color:var(--tx2);font-size:13px;font-weight:700}
+.ev{display:flex;gap:14px;align-items:stretch;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:16px;padding:14px;margin-bottom:12px;position:relative;scroll-margin-top:150px}
+.ev.past{opacity:.45}
+.ev.flash{animation:fl 1.6s}
+@keyframes fl{0%,60%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:none}}
+.db{min-width:74px;text-align:center;background:rgba(255,255,255,.05);border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;justify-content:center}
+.db .d{font-size:30px;font-weight:900;line-height:1}
+.db .m{font-size:11px;letter-spacing:2px;font-weight:800;color:var(--tx2);margin-top:2px}
+.db .w{font-size:10px;color:var(--tx2);margin-top:3px;font-weight:700}
+.lg{width:62px;height:62px;border-radius:12px;background:#fff;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;align-self:center}
+.lg img{width:100%;height:100%;object-fit:contain}
+.lg.ph{background:rgba(255,255,255,.07);font-size:26px}
+.bd{flex:1;min-width:0}
+.tag{display:inline-block;font-size:10px;font-weight:900;letter-spacing:1.5px;padding:3px 9px;border-radius:20px;background:var(--c);color:#06101f}
+.nm{font-size:19px;font-weight:900;margin-top:6px;line-height:1.2}
+.lc{font-size:13px;color:var(--tx2);margin-top:3px;font-weight:600}
+.obs{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);font-size:13px;font-weight:700;line-height:1.5;white-space:pre-line}
+.ins{margin-top:9px;font-size:12px;font-weight:800;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ins .ok{color:#06101f;background:#2ecc71;padding:4px 10px;border-radius:20px}
+.ins .no{color:var(--tx2);border:1px dashed var(--line);padding:4px 10px;border-radius:20px}
+.ins a{color:var(--gold);text-decoration:none;border-bottom:1px solid var(--gold)}
+.tbd{border-left-style:dashed}
+/* YEAR GRID */
+#vAno{display:none}
+.ygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:18px}
+.mm{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.mm h3{font-size:14px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;font-weight:900}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:11px}
+.cg .h{color:var(--tx2);font-weight:800;font-size:10px;padding-bottom:3px}
+.cg .x{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:7px;font-weight:700;color:var(--tx2)}
+.cg .x.we{color:#f0c46a}
+.cg .x.has{color:#06101f;font-weight:900;cursor:pointer;background:var(--c)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--tx2);font-weight:700}
+.legend span{display:flex;gap:6px;align-items:center}
+.legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.empty{text-align:center;color:var(--tx2);padding:40px;font-weight:700}
+.foot{margin-top:40px;text-align:center;color:var(--tx2);font-size:12px;line-height:1.7}
+.foot b{color:var(--tx)}
+@media(max-width:560px){.ev{flex-wrap:wrap}.lg{width:52px;height:52px}.db{min-width:62px}.nm{font-size:17px}.next .big{font-size:44px}}
+/* PRINT */
+@media print{
+ :root{--bg:#fff;--bg2:#fff;--card:#fff;--line:#222;--tx:#000;--tx2:#000}
+ body{background:#fff;color:#000;font-weight:700}
+ .tools,.next,.btn,.stripe,#vAno,.noprint{display:none!important}
+ .ev{break-inside:avoid;border:2px solid #000;border-left:8px solid var(--c);background:#fff}
+ .ev.past{opacity:1}
+ .tag{border:1.5px solid #000;background:#fff!important;color:#000!important}
+ .hero{padding:6px}.hero img.logo{width:60px;height:60px}
+ .db{background:#eee}.obs{background:#eee;color:#000}
+ .ins .ok,.ins .no{border:1.5px solid #000;background:#fff;color:#000}
+ .foot{color:#000}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <img class="logo" src="vzg.png" alt="Vizelgolfe">
+    <div class="kick">VIZELGOLFE · ASSOCIAÇÃO DE MINIGOLFE DE VIZELA</div>
+    <h1>CALENDÁRIO <b>2027</b></h1>
+    <div class="sub">Provas da Federação Portuguesa de Minigolfe · Torneios de clubes · Vizelgolfe</div>
+    <div class="stripe"></div>
+  </header>
+
+  <div class="next" id="next"></div>
+
+  <div class="tools">
+    <div class="chips" id="chips"></div>
+    <div class="row2">
+      <div class="seg"><button id="bL" class="on">📋 Lista</button><button id="bA">🗓️ Ano</button></div>
+      <button class="btn" id="bPast">👁 Mostrar passadas</button>
+      <span class="spacer"></span>
+      <button class="btn" id="bIcs">📲 Adicionar ao telemóvel (.ics)</button>
+      <button class="btn" onclick="window.print()">🖨️ Imprimir</button>
+      <a class="btn" href="portal-socios.html">🏌️ Portal do Sócio</a>
+    </div>
+  </div>
+
+  <main id="vLista"></main>
+  <section id="vAno"><div class="ygrid" id="ygrid"></div></section>
+  <div class="legend" id="legend"></div>
+
+  <div class="foot">
+    <b>Calendário oficial da FPM · Época 2027</b> — datas sujeitas a confirmação da organização de cada prova.<br>
+    As provas internacionais são apresentadas <b>apenas a título informativo</b>; as inscrições nas provas nacionais e de clubes fazem-se no <b>Portal do Sócio</b>.<br>
+    Atualizado em 09/12/2026 · © Vizelgolfe
+  </div>
+</div>
+
+<script>
+/* ═══ DADOS — editar aqui quando houver novidades ═══════════════════
+   cat: CNI | CNC | TACA | OPEN | CLUBE | VZG | INT
+   d1/d2: AAAA-MM-DD (d2 opcional) · tbd: texto quando sem data
+   insc: true = inscrição no Portal do Sócio                         */
+const CATS={CNI:{n:'CNI',t:'Campeonato Nacional Individual',red:1},CNC:{n:'CNC',t:'Campeonato Nacional de Clubes'},TACA:{n:'Taça de Portugal',t:'Taça de Portugal'},OPEN:{n:'Open de Portugal',t:'Open de Portugal'},CLUBE:{n:'Torneios de Clubes',t:'Torneio de Clube'},VZG:{n:'Vizelgolfe',t:'Vizelgolfe',red:0},INT:{n:'Internacionais',t:'Prova Internacional'}};
+const GR='Grupo A (Homens, Senhoras e Juniores): ';
+const EV=[
+ {n:'Torneio dos Reis',cat:'VZG',d1:'2027-01-08',loc:'Vizela',logo:'vzg.png',insc:1},
+ {n:'1ª Jornada CNI',cat:'CNI',d1:'2027-03-20',d2:'2027-03-21',loc:'Porto',org:'Minigolfe Porto',logo:'cmp.png',insc:1,obs:GR+'Minigolfe\nGrupo B (Seniores M/F e Veteranos Homens): Petergolfe'},
+ {n:'2ª Jornada CNI',cat:'CNI',d1:'2027-04-17',d2:'2027-04-18',loc:'Lamego',org:'Minigolfe Clube Lamego',logo:'mcl.png',insc:1,obs:GR+'Feltgolfe\nGrupo B (Seniores M/F e Veteranos Homens): Minigolfe'},
+ {n:'Torneio Costa Nova — Palheiros',cat:'CLUBE',d1:'2027-05-08',d2:'2027-05-09',loc:'Costa Nova',org:'CMCN',logo:'cn.png',insc:1},
+ {n:'CNC — Campeonato Nacional de Clubes',cat:'CNC',d1:'2027-05-22',d2:'2027-05-23',loc:'Portel',org:'ADA',logo:'ada.png',insc:1,obs:'Homens: Feltgolfe\nOutros: Miniaturgolfe'},
+ {n:'MCP — 51º Torneio de Aniversário',cat:'CLUBE',d1:'2027-06-05',d2:'2027-06-06',loc:'Oeiras',org:'Minigolfe Clube de Portugal',logo:'mcp.png',insc:1},
+ {n:'WAGM (MOS)',cat:'INT',d1:'2027-06-09',d2:'2027-06-11',loc:'Czernica · Polónia'},
+ {n:'3ª Jornada CNI',cat:'CNI',d1:'2027-06-19',d2:'2027-06-20',loc:'Vizela',org:'Vizelgolfe',logo:'vzg.png',insc:1,obs:GR+'Minigolfe\nGrupo B (Seniores M/F e Veteranos Homens): Petergolfe'},
+ {n:'Torneio Minigolfe Porto',cat:'CLUBE',d1:'2027-06-26',d2:'2027-06-27',loc:'Porto',org:'CMP',logo:'cmp.png',insc:1},
+ {n:'Torneio NFC',cat:'CLUBE',d1:'2027-07-17',d2:'2027-07-18',loc:'Barcelos',org:'Necessidades Futebol Clube',logo:'nfc.png',insc:1},
+ {n:'Torneio NFC',cat:'CLUBE',d1:'2027-08-07',d2:'2027-08-08',loc:'Barcelos',org:'Necessidades Futebol Clube',logo:'nfc.png',insc:1},
+ {n:'YEC — Campeonato da Europa de Jovens',cat:'INT',d1:'2027-08-12',d2:'2027-08-14',loc:'Landskrona · Suécia'},
+ {n:'SWC — Campeonato do Mundo de Seniores',cat:'INT',d1:'2027-08-18',d2:'2027-08-21',loc:'Cheb · República Checa'},
+ {n:'Torneio Minigolfe Clube Lamego',cat:'CLUBE',d1:'2027-09-04',d2:'2027-09-05',loc:'Lamego',org:'MCL',logo:'mcl.png',insc:1},
+ {n:'Torneio Vizelgolfe',cat:'VZG',d1:'2027-09-18',d2:'2027-09-19',loc:'Vizela',logo:'vzg.png',insc:1},
+ {n:'European MCL (EMCL)',cat:'INT',d1:'2027-09-23',d2:'2027-09-25',loc:'Zaton · Croácia'},
+ {n:'Torneio ADA',cat:'CLUBE',d1:'2027-10-02',d2:'2027-10-03',loc:'Portel',org:'ADA',logo:'ada.png',insc:1},
+ {n:'Taça de Portugal',cat:'TACA',tbd:'Outubro · data e local a designar',m:9,insc:1},
+ {n:'VII Open de Portugal',cat:'OPEN',d1:'2027-11-13',d2:'2027-11-14',loc:'Vilamoura',insc:1},
+ {n:'GCEC',cat:'INT',tbd:'Local a designar',m:-1}
+];
+/* ═══════════════════════════════════════════════════════════════════ */
+const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const MS=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+const WD=['dom','seg','ter','qua','qui','sex','sáb'];
+const COL=k=>`var(--${k})`;
+let filtro='ALL',showPast=false,vista='L';
+const hoje=new Date();hoje.setHours(0,0,0,0);
+const D=s=>new Date(s+'T12:00:00');
+const fim=e=>D(e.d2||e.d1);
+const isPast=e=>e.d1&&fim(e)<hoje;
+EV.forEach((e,i)=>e.id=i);
+const lista=()=>EV.filter(e=>filtro==='ALL'||e.cat===filtro);
+
+function dataTxt(e){
+  const a=D(e.d1),b=e.d2?D(e.d2):null;
+  if(!b||e.d2===e.d1)return `${a.getDate()} ${MS[a.getMonth()]}`;
+  return a.getMonth()===b.getMonth()?`${a.getDate()}–${b.getDate()} ${MS[a.getMonth()]}`:`${a.getDate()} ${MS[a.getMonth()]} – ${b.getDate()} ${MS[b.getMonth()]}`;
+}
+function card(e){
+  const c=CATS[e.cat],red='';
+  let blk;
+  if(e.d1){const a=D(e.d1),b=e.d2?D(e.d2):a;
+    const dd=e.d2&&e.d2!==e.d1?(a.getMonth()===b.getMonth()?a.getDate()+'–'+b.getDate():a.getDate()+'→'+b.getDate()):a.getDate();
+    blk=`<div class="db"><div class="d">${dd}</div><div class="m">${MS[a.getMonth()]}</div><div class="w">${WD[a.getDay()]}${e.d2&&e.d2!==e.d1?' – '+WD[b.getDay()]:''}</div></div>`;
+  }else blk=`<div class="db"><div class="d">?</div><div class="m">${e.m>=0?MS[e.m]:'—'}</div><div class="w">a designar</div></div>`;
+  const lg=e.logo?`<div class="lg"><img src="${e.logo}" alt="" onerror="this.parentNode.style.display='none'"></div>`:`<div class="lg ph">${e.cat==='INT'?'🌍':e.cat==='TACA'?'🏆':e.cat==='OPEN'?'🏖️':'🏌️'}</div>`;
+  const ins=e.insc?`<span class="ok">✅ INSCRIÇÃO NO PORTAL DO SÓCIO</span><a href="portal-socios.html">Inscrever-me ➜</a>`:`<span class="no">ℹ️ Informativo · inscrição pela FPM / federações</span>`;
+  return `<div class="ev ${isPast(e)?'past':''} ${e.d1?'':'tbd'}" id="e${e.id}" style="--c:${COL(e.cat)}">${blk}${lg}
+   <div class="bd"><span class="tag ${red}">${c.t.toUpperCase()}</span>
+   <div class="nm">${e.n}</div>
+   <div class="lc">${[e.loc?'📍 '+e.loc:'',e.org&&e.org!==e.loc?'🏛️ '+e.org:'',e.tbd?'⏳ '+e.tbd:''].filter(Boolean).join('  ·  ')}</div>
+   ${e.obs?`<div class="obs">📌 ${e.obs}</div>`:''}
+   <div class="ins">${ins}</div></div></div>`;
+}
+function renderLista(){
+  const L=lista().filter(e=>showPast||!isPast(e));
+  const by={};
+  L.forEach(e=>{const m=e.d1?D(e.d1).getMonth():e.m;(by[m]=by[m]||[]).push(e)});
+  let h='';
+  Object.keys(by).map(Number).sort((a,b)=>(a<0?99:a)-(b<0?99:b)).forEach(m=>{
+    by[m].sort((x,y)=>(x.d1||'9')>(y.d1||'9')?1:-1);
+    h+=`<section class="month"><div class="mh"><h2>${m>=0?MES[m]:'Por marcar'}</h2><span>${by[m].length} ${by[m].length>1?'provas':'prova'}</span></div>${by[m].map(card).join('')}</section>`;
+  });
+  document.getElementById('vLista').innerHTML=h||'<div class="empty">Sem provas neste filtro.</div>';
+}
+function renderAno(){
+  let h='';
+  for(let m=0;m<12;m++){
+    const first=new Date(2027,m,1),n=new Date(2027,m+1,0).getDate(),off=(first.getDay()+6)%7;
+    let g=['2ª','3ª','4ª','5ª','6ª','S','D'].map(x=>`<div class="h">${x}</div>`).join('')+'<div></div>'.repeat(off);
+    for(let d=1;d<=n;d++){
+      const iso=`2027-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const e=lista().find(e=>e.d1&&iso>=e.d1&&iso<=(e.d2||e.d1));
+      const we=((off+d-1)%7)>=5;
+      g+=e?`<div class="x has" style="--c:${COL(e.cat)}" title="${e.n}" onclick="ir(${e.id})">${d}</div>`:`<div class="x ${we?'we':''}">${d}</div>`;
+    }
+    h+=`<div class="mm"><h3>${MES[m]}</h3><div class="cg">${g}</div></div>`;
+  }
+  document.getElementById('ygrid').innerHTML=h;
+}
+function ir(id){
+  setVista('L');showPast=true;renderLista();
+  const el=document.getElementById('e'+id);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash')}
+}
+function setVista(v){vista=v;
+  document.getElementById('vLista').style.display=v==='L'?'':'none';
+  document.getElementById('vAno').style.display=v==='A'?'block':'none';
+  bL.classList.toggle('on',v==='L');bA.classList.toggle('on',v==='A');
+  bPast.style.display=v==='L'?'':'none';
+  if(v==='A')renderAno();
+}
+function renderChips(){
+  const keys=['ALL','CNI','CNC','TACA','OPEN','CLUBE','VZG','INT'];
+  chips.innerHTML=keys.map(k=>`<button class="chip ${filtro===k?'on':''}" data-k="${k}">${k==='ALL'?'🏁 Todas':`<i style="background:${COL(k)}"></i>${CATS[k].n}`}</button>`).join('');
+  chips.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filtro=b.dataset.k;renderChips();renderLista();if(vista==='A')renderAno()});
+  legend.innerHTML=keys.slice(1).map(k=>`<span><i style="background:${COL(k)}"></i>${CATS[k].t}</span>`).join('');
+}
+function renderNext(){
+  const n=EV.filter(e=>e.d1&&!isPast(e)&&e.cat!=='INT'&&e.insc).sort((a,b)=>a.d1>b.d1?1:-1)[0];
+  const el=document.getElementById('next');
+  if(!n){el.style.display='none';return}
+  const dias=Math.max(0,Math.round((D(n.d1)-hoje)/864e5));
+  el.innerHTML=`<div class="big">${dias}<small>${dias===1?'DIA':'DIAS'}</small></div><div><div class="t1">PRÓXIMA PROVA</div><div class="t2">${n.n}</div><div class="t3">${dataTxt(n)}${n.loc?' · '+n.loc:''}</div></div>`;
+}
+function ics(){
+  const p=n=>String(n).padStart(2,'0'),f=d=>`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}`;
+  let o='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Vizelgolfe//Calendario 2027//PT\r\nCALSCALE:GREGORIAN\r\n';
+  lista().filter(e=>e.d1).forEach(e=>{
+    const a=D(e.d1),b=D(e.d2||e.d1);b.setDate(b.getDate()+1);
+    o+=`BEGIN:VEVENT\r\nUID:vzg2027-${e.id}@vizelgolfe.net\r\nDTSTAMP:20261209T120000Z\r\nDTSTART;VALUE=DATE:${f(a)}\r\nDTEND;VALUE=DATE:${f(b)}\r\nSUMMARY:${e.n.replace(/[,;]/g,' ')}\r\nLOCATION:${(e.loc||'').replace(/[,;]/g,' ')}\r\nDESCRIPTION:${CATS[e.cat].t}${e.obs?' - '+e.obs.replace(/\n/g,' | '):''}\r\nEND:VEVENT\r\n`;
+  });
+  o+='END:VCALENDAR';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o],{type:'text/calendar'}));a.download='Calendario_Vizelgolfe_2027.ics';a.click();
+}
+bL.onclick=()=>setVista('L');bA.onclick=()=>setVista('A');
+bPast.onclick=()=>{showPast=!showPast;bPast.textContent=showPast?'🙈 Esconder passadas':'👁 Mostrar passadas';renderLista()};
+bIcs.onclick=ics;
+renderChips();renderNext();renderLista();
+</script>
+</body>
+</html>
