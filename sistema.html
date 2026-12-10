@@ -1194,41 +1194,49 @@ function renderEcras(){
   w.innerHTML=h}
 
 
+/* ---------- fotos dos sócios: ligação nome ↔ sócio ---------- */
+const _tk=n=>String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean);
+/* índice: chave (nome completo ou par de nomes, por ordem) -> id do sócio, só quando não há dúvida */
+function indiceSocios(soc){const full={},pairs={};
+  Object.entries(soc).forEach(([id,v])=>{if(!v||!v.nome)return;const t=_tk(v.nome);if(t.length<2)return;
+    const f=t.join('_');(full[f]=full[f]||[]).push(id);
+    for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++){const k=t[i]+'_'+t[j];(pairs[k]=pairs[k]||new Set()).add(id)}});
+  const K={};
+  Object.entries(full).forEach(([k,l])=>{if(l.length===1)K[k]=l[0]});
+  Object.entries(pairs).forEach(([k,st])=>{if(K[k])return;if(st.size===1)K[k]=[...st][0]});
+  return K}
+function idPorNome(K,n){const r=_tk(n);if(r.length<2)return'';return K[r.join('_')]||K[r[0]+'_'+r[r.length-1]]||''}
+function mono(n){const t=String(n||'').trim().split(/\s+/).filter(Boolean);return(((t[0]||'')[0]||'')+((t.length>1?t[t.length-1][0]:'')||'')).toUpperCase()}
+
 /* ---------- fotos dos sócios nas tabelas internas ---------- */
-let AF={f:{},s:{}};
-function avKey(n){const t=String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean);return t.length>1?t[0]+'_'+t[t.length-1]:''}
-function av(n){const k=avKey(n);if(!k)return'';const f=AF.f[k];
-  if(f)return'<img class="avs" src="'+f+'" alt="">';
-  if(AF.s[k]){const t=String(n).trim().split(/\s+/);return'<span class="avs mono">'+esc(((t[0]||'')[0]||'')+((t.length>1?t[t.length-1][0]:'')||'')).toUpperCase()+'</span>'}
-  return''}
-async function carregarAF(){try{const sn=await get(ref(rt,'/portal/socios'));const soc=sn.val()||{},cnt={};
-  Object.values(soc).forEach(v=>{if(v&&v.nome){const k=avKey(v.nome);if(k)cnt[k]=(cnt[k]||0)+1}});
-  const f={},sm={};Object.values(soc).forEach(v=>{if(!v||!v.nome)return;const k=avKey(v.nome);if(!k||cnt[k]!==1)return;if(v.foto)f[k]=v.foto;else sm[k]=1});
-  AF={f,s:sm};
+let AF={P:{},K:{}};
+function av(n){const id=idPorNome(AF.K,n);if(!id)return'';const f=AF.P[id];
+  return f?'<img class="avs" src="'+f+'" alt="">':'<span class="avs mono">'+esc(mono(n))+'</span>'}
+async function carregarAF(){try{const sn=await get(ref(rt,'/portal/socios'));const soc=sn.val()||{};
+  const P={};Object.entries(soc).forEach(([id,v])=>{if(v&&v.foto)P[id]=v.foto});
+  AF={P,K:indiceSocios(soc)};
   try{if(typeof renderVista==='function')renderVista()}catch(e){}try{renderClass()}catch(e){}
 }catch(e){}}
+
 /* ---------- fotos dos atletas nos resultados públicos ---------- */
-const _nrmF=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean);
-const chaveFoto=n=>{const t=_nrmF(n);return t.length>1?t[0]+'_'+t[t.length-1]:(t[0]||'')};
 function miniFoto(src){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=120;c.height=156;
   const r=Math.max(120/im.width,156/im.height),w=im.width*r,h=im.height*r;c.getContext('2d').drawImage(im,(120-w)/2,0,w,h);res(c.toDataURL('image/jpeg',0.8))};im.onerror=()=>res(null);im.src=src})}
 async function sincronizarFotos(){
   toast('A ler sócios e consentimentos…');
   const [sn,cn]=await Promise.all([get(ref(rt,'/portal/socios')),get(ref(rt,'/portal/consentimentos'))]);
   const soc=sn.val()||{},con=cn.val()||{};
-  const por={},sem={};let semCons=0,semFoto=0;
-  Object.entries(soc).forEach(([k,v])=>{if(!v||!v.nome)return;const ch0=chaveFoto(v.nome);if(ch0.includes('_'))sem[ch0]=(sem[ch0]||0)+1;if(!v.foto){semFoto++;return}
-    if(con[k]&&con[k].fotos===false){semCons++;return}
-    const ch=chaveFoto(v.nome);if(!ch)return;(por[ch]=por[ch]||[]).push(v)});
-  const m={};let amb=[];
-  for(const [ch,l] of Object.entries(por)){if(l.length>1||sem[ch]>1){amb.push(l[0].nome);continue}
-    const d=await miniFoto(l[0].foto);if(d)m[ch]=d}
-  const n=Object.keys(m).length;
-  const s=Object.keys(sem).filter(k=>sem[k]===1&&!m[k]);
-  await setDoc(doc(fs,COL,'fotos'),{m,s,n,atualizadoEm:new Date().toISOString()});
+  const K=indiceSocios(soc),P={};let recusa=0,semFoto=0,sociosN=0;const duvida=[];
+  const usado=new Set(Object.values(K));
+  for(const [id,v] of Object.entries(soc)){if(!v||!v.nome)continue;sociosN++;
+    if(!v.foto){semFoto++;continue}
+    if(con[id]&&con[id].fotos===false){recusa++;continue}
+    const d=await miniFoto(v.foto);if(d)P[id]=d;
+    const t=_tk(v.nome);if(t.length<2||K[t[0]+'_'+t[t.length-1]]!==id)duvida.push(v.nome)}
+  const n=Object.keys(P).length;
+  await setDoc(doc(fs,COL,'fotos'),{p:P,k:K,n,atualizadoEm:new Date().toISOString()});
   const ver=await getDoc(doc(fs,COL,'fotos'));
-  const ok=ver.exists()&&Object.keys(ver.data().m||{}).length===n;
-  ECR.fotosInfo=n+' fotos publicadas · '+semCons+' com recusa RGPD (excluídos) · '+semFoto+' sócios sem foto'+(amb.length?' · nomes repetidos ignorados: '+amb.join(', '):'');
+  const ok=ver.exists()&&Object.keys(ver.data().p||{}).length===n;
+  ECR.fotosInfo=n+' fotos publicadas · '+semFoto+' sócios sem foto (monograma) · '+recusa+' com recusa RGPD (monograma)'+(duvida.length?' · nome em dúvida (confirma na ficha): '+duvida.join(', '):'');
   renderEcras();
   toast(ok?'✅ '+n+' fotos sincronizadas (confirmado).':'⚠ Não ficou confirmado. Tenta outra vez.',!ok);
 }
