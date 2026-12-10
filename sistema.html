@@ -1188,7 +1188,7 @@ function renderEcras(){
   {const tp=!!CTRL.tacaPublica,td=TACA&&TACA.pub;
     h+='<div class="sec-t">2b. Taça de Vizela (matchplay)</div><div class="lst"><div class="lrow"><div class="t"><b style="color:var(--text)">Taça de Vizela</b><small>'+(td?esc((td.apuramento||[]).length+' atletas · fase: '+({setup:'atletas',qual:'apuramento',seed:'cabeças de série',quadro:'eliminatórias'}[td.fase]||td.fase)+(td.campeao?' · campeão: '+td.campeao:'')+' · atualizado '+new Date(TACA.atualizadoEm).toLocaleString('pt-PT')):'Ainda sem dados no sistema. Abre o separador 🥇 Taça (com login de administrador).')+' · '+(tp?'visível no link público':'escondida do link público')+'</small></div><button class="btn s '+(tp?'red':'p')+'" data-ea="tacapub"'+(td||tp?'':' disabled')+'>'+(tp?'Retirar':'Publicar')+'</button></div></div>'}
   {const fp=CTRL.fotosPublicas!==false,fi=ECR.fotosInfo;
-    h+='<div class="sec-t">2c. Fotos dos atletas nos resultados</div><div class="lst"><div class="lrow"><div class="t"><b style="color:var(--text)">Fotos no link público</b><small>'+(fi?esc(fi):'Mostra a foto do sócio junto ao nome (exceto quem recusou fotos no RGPD).')+'</small></div><button class="btn s '+(fp?'p':'')+'" data-ea="fotospub">'+(fp?'Ligadas':'Desligadas')+'</button></div><div class="lrow"><div class="t"><b style="color:var(--text)">Sincronizar com o Portal de Sócios</b><small>Copia as fotos atuais de todos os sócios (exceto quem recusou fotos no RGPD). Sócios sem foto ficam com monograma. Repete quando houver fotos novas.</small></div><button class="btn s p" data-ea="fotossync">Sincronizar agora</button></div></div>';}
+    h+='<div class="sec-t">2c. Fotos dos atletas nos resultados</div><div class="lst"><div class="lrow"><div class="t"><b style="color:var(--text)">Fotos no link público</b><small>'+(fi?esc(fi):'Mostra a foto do sócio junto ao nome (exceto quem recusou fotos no RGPD).')+'</small></div><button class="btn s '+(fp?'p':'')+'" data-ea="fotospub">'+(fp?'Ligadas':'Desligadas')+'</button></div><div class="lrow"><div class="t"><b style="color:var(--text)">Sincronizar com o Portal de Sócios</b><small>Copia as fotos atuais de todos os sócios (exceto quem recusou fotos no RGPD). Sócios sem foto ficam com monograma. Repete quando houver fotos novas.</small></div><button class="btn s p" data-ea="fotossync">Sincronizar agora</button></div></div>'+fotosLigacoes();}
   h+='<div class="sec-t">3. Provas do clube (Taça, Magusto, Natal…)</div><p class="nota">Esconder tira a prova da lista dos atletas.</p><div class="lst">'+(clube.map(p=>{const o=CTRL.ocultas.includes(p.nome);return'<div class="lrow"><div class="t"><span>'+esc(p.nome)+'</span><small>'+fdata(p.data)+' · '+esc(p.estado||'')+(o?' · escondido':'')+'</small></div><button class="btn s" data-ea="ocultar" data-nome="'+esc(p.nome)+'">'+(o?'Mostrar':'Esconder')+'</button></div>'}).join('')||'<div class="nota">Sem provas de clube.</div>')+'</div>';
   h+='<div class="sec-t">4. Links</div><div class="lst"><div class="lrow"><div class="t"><b style="color:var(--text)">TV do projetor</b><small class="code" style="display:inline-block;margin-top:3px">vizelgolfe.net/publico.html?modo=tv</small></div><button class="btn s p" data-copia="https://vizelgolfe.net/publico.html?modo=tv">Copiar</button></div><div class="lrow"><div class="t"><b style="color:var(--text)">Atletas e sócios</b><small class="code" style="display:inline-block;margin-top:3px">vizelgolfe.net/publico.html</small></div><button class="btn s p" data-copia="https://vizelgolfe.net/publico.html">Copiar</button></div><div class="lrow"><div class="t"><b style="color:var(--text)">Ver como os atletas veem</b></div><a class="btn s" href="publico.html" target="_blank" rel="noopener">Abrir ↗</a></div></div>';
   w.innerHTML=h}
@@ -1209,15 +1209,27 @@ function idPorNome(K,n){const r=_tk(n);if(r.length<2)return'';return K[r.join('_
 function mono(n){const t=String(n||'').trim().split(/\s+/).filter(Boolean);return(((t[0]||'')[0]||'')+((t.length>1?t[t.length-1][0]:'')||'')).toUpperCase()}
 
 /* ---------- fotos dos sócios nas tabelas internas ---------- */
-let AF={P:{},K:{}};
+let AF={P:{},K:{},soc:[],A:{}};
 function av(n){const id=idPorNome(AF.K,n);if(!id)return'';const f=AF.P[id];
   return f?'<img class="avs" src="'+f+'" alt="">':'<span class="avs mono">'+esc(mono(n))+'</span>'}
 async function carregarAF(){try{const sn=await get(ref(rt,'/portal/socios'));const soc=sn.val()||{};
   const P={};Object.entries(soc).forEach(([id,v])=>{if(v&&v.foto)P[id]=v.foto});
-  AF={P,K:indiceSocios(soc)};
-  try{if(typeof renderVista==='function')renderVista()}catch(e){}try{renderClass()}catch(e){}
+  let A={};try{const al=await getDoc(doc(fs,COL,'fotos_alias'));if(al.exists())A=al.data().m||{}}catch(e){}
+  const K=indiceSocios(soc);Object.entries(A).forEach(([k,id])=>{if(soc[id])K[k]=id});
+  AF={P,K,A,soc:Object.entries(soc).filter(([,v])=>v&&v.nome).map(([id,v])=>({id,nome:v.nome,foto:!!v.foto})).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'))};
+  try{if(typeof renderVista==='function')renderVista()}catch(e){}try{renderClass()}catch(e){}try{if(typeof renderEcras==='function'&&location.hash.includes('ecras'))renderEcras()}catch(e){}
 }catch(e){}}
 
+
+/* atletas dos resultados que o programa não conseguiu ligar a nenhum sócio */
+function fotosLigacoes(){
+  if(!AF.soc.length||!D||!Array.isArray(D.atletas))return'';
+  const lista=D.atletas.filter(a=>a&&a.nome&&a.ativo!==false&&!idPorNome(AF.K,a.nome)).sort((x,y)=>x.nome.localeCompare(y.nome,'pt'));
+  if(!lista.length)return'<p class="nota">✅ Todos os atletas ativos estão ligados a um sócio.</p>';
+  const ops='<option value="">— escolher sócio —</option>'+AF.soc.map(x=>'<option value="'+x.id+'">'+esc(x.nome)+(x.foto?' 📷':'')+'</option>').join('');
+  return'<p class="nota" style="margin-top:8px"><b>Atletas sem ligação a um sócio</b> ('+lista.length+'). Se o atleta é sócio, escolhe a ficha dele e clica em <b>Ligar</b>. Quem não é sócio pode ficar assim.</p><div class="lst">'+
+    lista.map(a=>'<div class="lrow"><div class="t"><b style="color:var(--text)">'+esc(a.nome)+'</b></div><select style="max-width:230px">'+ops+'</select><button class="btn s p" data-ea="fotoligar" data-nome="'+esc(a.nome)+'">Ligar</button></div>').join('')+'</div>';
+}
 /* ---------- fotos dos atletas nos resultados públicos ---------- */
 function miniFoto(src){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=120;c.height=156;
   const r=Math.max(120/im.width,156/im.height),w=im.width*r,h=im.height*r;c.getContext('2d').drawImage(im,(120-w)/2,0,w,h);res(c.toDataURL('image/jpeg',0.8))};im.onerror=()=>res(null);im.src=src})}
@@ -1226,6 +1238,7 @@ async function sincronizarFotos(){
   const [sn,cn]=await Promise.all([get(ref(rt,'/portal/socios')),get(ref(rt,'/portal/consentimentos'))]);
   const soc=sn.val()||{},con=cn.val()||{};
   const K=indiceSocios(soc),P={};let recusa=0,semFoto=0,sociosN=0;const duvida=[];
+  try{const al=await getDoc(doc(fs,COL,'fotos_alias'));if(al.exists())Object.entries(al.data().m||{}).forEach(([k,id])=>{if(soc[id])K[k]=id})}catch(e){}
   const usado=new Set(Object.values(K));
   for(const [id,v] of Object.entries(soc)){if(!v||!v.nome)continue;sociosN++;
     if(!v.foto){semFoto++;continue}
@@ -1262,6 +1275,10 @@ $('sec-ecras').addEventListener('click',async ev=>{
       else toast('⚠ Não ficou confirmado em ambas as bases de dados. Tenta outra vez.',true)}
     else if(a==='tacapub'){const lig=!CTRL.tacaPublica;await gravarCtrl({tacaPublica:lig});toast(lig?'✅ Taça visível no link público.':'Taça retirada do link público.')}
     else if(a==='fotospub'){const lig=CTRL.fotosPublicas===false;await gravarCtrl({fotosPublicas:lig});toast(lig?'✅ Fotos visíveis nos resultados públicos.':'Fotos retiradas dos resultados públicos.')}
+    else if(a==='fotoligar'){const sel=b.parentNode.querySelector('select');const id=sel&&sel.value;if(!id){toast('Escolhe primeiro o sócio.',true);return}
+      const key=_tk(b.dataset.nome).join('_');const m=Object.assign({},AF.A,{[key]:id});
+      await setDoc(doc(fs,COL,'fotos_alias'),{m,atualizadoEm:new Date().toISOString()});AF.A=m;AF.K[key]=id;
+      await sincronizarFotos()}
     else if(a==='fotossync'){b.disabled=true;try{await sincronizarFotos()}finally{b.disabled=false}}
     else if(a==='auto'){const lig=!CTRL.autoPublicar;await gravarCtrl(lig?{autoPublicar:true,autoPublicarDesde:Date.now()}:{autoPublicar:false});toast(lig?'Publicação automática ligada.':'Publicação automática desligada.')}
     else if(a==='ocultar'){const n=b.dataset.nome,o=CTRL.ocultas.includes(n);await gravarCtrl({ocultas:o?CTRL.ocultas.filter(x=>x!==n):[...CTRL.ocultas,n]})}
