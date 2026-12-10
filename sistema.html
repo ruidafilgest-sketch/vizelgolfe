@@ -6,6 +6,9 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Vizelgolfe · Sistema</title>
 <style>
+.avs{width:1.7rem;height:1.7rem;border-radius:50%;object-fit:cover;object-position:50% 12%;vertical-align:middle;margin-right:.5rem;border:2px solid #f0a030;display:inline-block}
+.avs.mono{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#0f2a63,#1d4ed8);color:#f0c46a;font-size:.62rem;font-weight:800;letter-spacing:.02rem}
+
 :root{--navy:#060d18;--navy2:#0a1828;--navy3:#0f2240;--gold:#c9a84c;--gold2:#e8c675;--border:rgba(201,168,76,.22);--text:#e8eef8;--text2:#8faac8;--text3:#5a7a98;--err:#f08a7d;--ok:#7bd88f;--warn:#3a2c08}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -815,10 +818,10 @@ function mostrarLogin(){$('login').style.display='flex';$('app').style.display='
 let ABERTO=false;
 onAuthStateChanged(auth,u=>{if(u&&u.uid===ADMIN_UID){if(!ABERTO)abrir()}else{ABERTO=false;mostrarLogin()}});
 function abrir(){ABERTO=true;$('login').style.display='none';$('app').style.display='flex';$('bSair').style.display='';try{sessionStorage.setItem('vzgAdmin','1')}catch(e){}
-  montarNav();ouvir();irHash();renderEstado()}
+  montarNav();ouvir();irHash();renderEstado();carregarAF()}
 
 /* ---------- ligação aos dados ---------- */
-const ctrlPadrao=()=>({fonte:'camp',camp:{prova:'__anual__',vista:'geral'},livre:{id:''},nacional:{chave:'atual'},categoria:'',publicados:[],ocultas:[],publicoAtivo:true,tacaPublica:false});
+const ctrlPadrao=()=>({fonte:'camp',camp:{prova:'__anual__',vista:'geral'},livre:{id:''},nacional:{chave:'atual'},categoria:'',publicados:[],ocultas:[],publicoAtivo:true,tacaPublica:false,fotosPublicas:true});
 function ouvir(){
   const falha=e=>{ST.erro='sem ligação à base de dados ('+((e&&e.code)||'erro')+')';renderEstado()};
   onSnapshot(doc(fs,COL,'dados'),s=>{if(ST.sujo||ST.aGuardar)return;const d=s.exists()?s.data():null;if(d&&d._v&&d._v===ST.v)return;D=normalizar(d||dadosVazio());DEXISTE=!!d;iniciarContexto();renderAtual();renderBanner();copiaDiaria()},falha);
@@ -912,7 +915,7 @@ function renderLancar(){
     if(!grupos[g])return;
     h+='<div class="bloco"><h3>'+esc(g)+'</h3><div class="tw"><table><thead><tr><th class="l">Atleta</th>'+campos.map(c=>'<th>'+nomeVolta(p,j,c)+'</th>').join('')+'<th>Total</th><th>Pos.</th>'+(camp?'<th>Bónus</th>':'')+'<th>Pontos</th></tr></thead><tbody>'+
       grupos[g].slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt')).map(a=>{const res=p.resultados?.[j]?.[String(a.id)]||{};
-        return'<tr data-id="'+a.id+'"><td class="nome">'+esc(a.nome)+(a.categoria==='Juniores'?'<em>(Juniores)</em>':'')+'</td>'+campos.map(c=>inat.includes(c)?'<td><span class="inat">—</span></td>':'<td><input class="vin" type="number" min="1" max="126" inputmode="numeric" data-id="'+a.id+'" data-c="'+c+'" value="'+(res[c]!=null&&res[c]!==''?res[c]:'')+'"></td>').join('')+'<td class="tot"></td><td class="pos"></td>'+(camp?'<td class="bon"></td>':'')+'<td class="pts"></td></tr>'}).join('')+'</tbody></table></div></div>'});
+        return'<tr data-id="'+a.id+'"><td class="nome">'+av(a.nome)+esc(a.nome)+(a.categoria==='Juniores'?'<em>(Juniores)</em>':'')+'</td>'+campos.map(c=>inat.includes(c)?'<td><span class="inat">—</span></td>':'<td><input class="vin" type="number" min="1" max="126" inputmode="numeric" data-id="'+a.id+'" data-c="'+c+'" value="'+(res[c]!=null&&res[c]!==''?res[c]:'')+'"></td>').join('')+'<td class="tot"></td><td class="pos"></td>'+(camp?'<td class="bon"></td>':'')+'<td class="pts"></td></tr>'}).join('')+'</tbody></table></div></div>'});
   $('c-vista').innerHTML=h;atualizar()}
 function atualizar(){
   const p=provaC(),j=CAMP.j,camp=M.ehCampVizela(p),ats=ativos(p,j),m={};
@@ -957,7 +960,7 @@ function renderAjustes(){
   else h+='<div class="bloco"><div class="tw"><table><thead><tr><th class="l">Atleta</th><th>Pontos calculados</th><th>Ajuste</th><th>Pontos finais</th></tr></thead><tbody>'+linhas.map(a=>{
     const cur=getAj(p,a.id,j);let calc='';{if(cur!=null)setAj(p,a.id,j,undefined);const r=M.pontosJornada(p,j,a,D);calc=r?r.pontos:'—';if(cur!=null)setAj(p,a.id,j,cur)}
     const fin=M.pontosJornada(p,j,a,D);
-    return'<tr data-id="'+a.id+'"><td class="nome">'+esc(a.nome)+'</td><td>'+calc+'</td><td><input class="vin ajin" type="number" inputmode="numeric" data-id="'+a.id+'" value="'+(cur!=null?cur:'')+'"></td><td class="pts">'+(fin?fin.pontos:'—')+'</td></tr>'}).join('')+'</tbody></table></div></div>';
+    return'<tr data-id="'+a.id+'"><td class="nome">'+av(a.nome)+esc(a.nome)+'</td><td>'+calc+'</td><td><input class="vin ajin" type="number" inputmode="numeric" data-id="'+a.id+'" value="'+(cur!=null?cur:'')+'"></td><td class="pts">'+(fin?fin.pontos:'—')+'</td></tr>'}).join('')+'</tbody></table></div></div>';
   $('c-vista').innerHTML=h}
 function aoAjustar(t){const p=provaC(),j=CAMP.j,id=t.dataset.id,raw=t.value.trim();
   if(raw===''){setAj(p,id,j,undefined)}else{const n=Number(raw);if(isNaN(n)){t.classList.add('erro');return}t.classList.remove('erro');setAj(p,id,j,n)}
@@ -996,7 +999,7 @@ function renderImportar(){
 const num=v=>{const n=Number(v);return isNaN(n)||n<=0?null:n};
 const corMini=n=>n===null?'cv-null':n<=19?'cv-blue':n<=24?'cv-green':n<=29?'cv-red':'cv-gray';
 const corPeter=n=>n===null?'cv-null':n<=24?'cv-blue':n<=29?'cv-green':n<=35?'cv-red':'cv-gray';
-function tabelaPontos(cat,linhas){if(!linhas.length)return'';return'<div class="bloco"><h3>'+esc(cat)+'</h3><div class="tw"><table><thead><tr><th>Pos</th><th class="l">Atleta</th><th>Jornadas</th><th>Pontos</th></tr></thead><tbody>'+linhas.map((a,i)=>'<tr class="'+(i===0?'p1':i===1?'p2':i===2?'p3':'')+'"><td class="pos">'+(i+1)+'º</td><td class="nome">'+esc(a.nome)+'</td><td>'+a.jPart+'</td><td class="pts">'+a.pts+'</td></tr>').join('')+'</tbody></table></div></div>'}
+function tabelaPontos(cat,linhas){if(!linhas.length)return'';return'<div class="bloco"><h3>'+esc(cat)+'</h3><div class="tw"><table><thead><tr><th>Pos</th><th class="l">Atleta</th><th>Jornadas</th><th>Pontos</th></tr></thead><tbody>'+linhas.map((a,i)=>'<tr class="'+(i===0?'p1':i===1?'p2':i===2?'p3':'')+'"><td class="pos">'+(i+1)+'º</td><td class="nome">'+av(a.nome)+esc(a.nome)+'</td><td>'+a.jPart+'</td><td class="pts">'+a.pts+'</td></tr>').join('')+'</tbody></table></div></div>'}
 function renderClass(){
   const c=$('c-corpo'),ANO=CAMP.ep||M.epocaAtual(D),R=CAMP.cp==='__anual__'?M.rankingAnual(D,undefined,{ano:ANO}):M.rankingAnual(D),ps=D.provas.filter(p=>Object.values(p.resultados||{}).some(j=>j&&Object.keys(j).length));
   if(CAMP.cp!=='__anual__'&&!D.provas.some(p=>p.id==CAMP.cp))CAMP.cp='__anual__';
@@ -1021,9 +1024,9 @@ function vistaJornada(p,j){
   let h='<h2>'+esc(p.nome)+' · Jornada '+j+(p.dataJornadas?.[j]?' · '+fdata(p.dataJornadas[j]):'')+'</h2><p class="nota">'+(p4?'Só Petergolfe, 4 voltas. ':'')+(inat.length?'Voltas inativas: '+inat.map(c=>nomeVolta(p,j,c)).join(', ')+'. ':'')+'126 = volta não jogada (conta 126). Posição dentro do grupo; os Juniores competem com os Homens.</p>';
   grupos.forEach(g=>{h+='<div class="bloco"><h3>'+esc(g.grupo)+'</h3><div class="tw"><table><thead><tr><th>Pos</th><th class="l">Atleta</th>'+campos.map(c=>'<th>'+nomeVolta(p,j,c)+'</th>').join('')+'<th>Total</th>'+(camp?'<th>Bónus</th>':'')+'<th>Pontos</th></tr></thead><tbody>'+
     g.linhas.map(l=>{const res=p.resultados[j][String(l.id)]||p.resultados[j][l.id];const b=[l.bonus.mini&&'Mini',l.bonus.peter&&'Peter',l.bonus.manha&&'Manhã',l.bonus.tarde&&'Tarde'].filter(Boolean);
-      return'<tr class="'+(l.pos===1?'p1':l.pos===2?'p2':l.pos===3?'p3':'')+'"><td class="pos">'+l.pos+'º</td><td class="nome">'+esc(l.nome)+(l.categoria==='Juniores'?'<em>(Juniores)</em>':'')+'</td>'+campos.map(c=>cel(res,c)).join('')+'<td class="tot">'+l.total+'</td>'+(camp?'<td>'+b.map(x=>'<span class="b">'+x+'</span>').join('')+'</td>':'')+'<td class="pts">'+l.pontos+'</td></tr>'}).join('')+'</tbody></table></div></div>'});
+      return'<tr class="'+(l.pos===1?'p1':l.pos===2?'p2':l.pos===3?'p3':'')+'"><td class="pos">'+l.pos+'º</td><td class="nome">'+av(l.nome)+esc(l.nome)+(l.categoria==='Juniores'?'<em>(Juniores)</em>':'')+'</td>'+campos.map(c=>cel(res,c)).join('')+'<td class="tot">'+l.total+'</td>'+(camp?'<td>'+b.map(x=>'<span class="b">'+x+'</span>').join('')+'</td>':'')+'<td class="pts">'+l.pontos+'</td></tr>'}).join('')+'</tbody></table></div></div>'});
   const jun=[];grupos.forEach(g=>g.linhas.forEach(l=>{if(l.categoria==='Juniores')jun.push(l)}));
-  if(jun.length){jun.sort((a,b)=>a.total-b.total);h+='<div class="bloco"><h3>Juniores · classificação própria</h3><div class="tw"><table><thead><tr><th>Pos</th><th class="l">Atleta</th><th>Total</th><th>Posição nos Homens</th><th>Pontos</th></tr></thead><tbody>'+jun.map((l,i)=>'<tr><td class="pos">'+(i+1)+'º</td><td class="nome">'+esc(l.nome)+'</td><td class="tot">'+l.total+'</td><td>'+l.pos+'º</td><td class="pts">'+l.pontos+'</td></tr>').join('')+'</tbody></table></div></div>'}
+  if(jun.length){jun.sort((a,b)=>a.total-b.total);h+='<div class="bloco"><h3>Juniores · classificação própria</h3><div class="tw"><table><thead><tr><th>Pos</th><th class="l">Atleta</th><th>Total</th><th>Posição nos Homens</th><th>Pontos</th></tr></thead><tbody>'+jun.map((l,i)=>'<tr><td class="pos">'+(i+1)+'º</td><td class="nome">'+av(l.nome)+esc(l.nome)+'</td><td class="tot">'+l.total+'</td><td>'+l.pos+'º</td><td class="pts">'+l.pontos+'</td></tr>').join('')+'</tbody></table></div></div>'}
   if(!grupos.length)h+='<div class="card">Sem resultados nesta jornada.</div>';
   return h}
 
@@ -1184,9 +1187,51 @@ function renderEcras(){
     '<div style="margin-top:8px"><button class="btn" data-ea="auto">Publicação automática: '+(CTRL.autoPublicar?'ligada':'desligada')+'</button></div>';
   {const tp=!!CTRL.tacaPublica,td=TACA&&TACA.pub;
     h+='<div class="sec-t">2b. Taça de Vizela (matchplay)</div><div class="lst"><div class="lrow"><div class="t"><b style="color:var(--text)">Taça de Vizela</b><small>'+(td?esc((td.apuramento||[]).length+' atletas · fase: '+({setup:'atletas',qual:'apuramento',seed:'cabeças de série',quadro:'eliminatórias'}[td.fase]||td.fase)+(td.campeao?' · campeão: '+td.campeao:'')+' · atualizado '+new Date(TACA.atualizadoEm).toLocaleString('pt-PT')):'Ainda sem dados no sistema. Abre o separador 🥇 Taça (com login de administrador).')+' · '+(tp?'visível no link público':'escondida do link público')+'</small></div><button class="btn s '+(tp?'red':'p')+'" data-ea="tacapub"'+(td||tp?'':' disabled')+'>'+(tp?'Retirar':'Publicar')+'</button></div></div>'}
+  {const fp=CTRL.fotosPublicas!==false,fi=ECR.fotosInfo;
+    h+='<div class="sec-t">2c. Fotos dos atletas nos resultados</div><div class="lst"><div class="lrow"><div class="t"><b style="color:var(--text)">Fotos no link público</b><small>'+(fi?esc(fi):'Mostra a foto do sócio junto ao nome (exceto quem recusou fotos no RGPD).')+'</small></div><button class="btn s '+(fp?'p':'')+'" data-ea="fotospub">'+(fp?'Ligadas':'Desligadas')+'</button></div><div class="lrow"><div class="t"><b style="color:var(--text)">Sincronizar com o Portal de Sócios</b><small>Copia as fotos atuais de todos os sócios (exceto quem recusou fotos no RGPD). Sócios sem foto ficam com monograma. Repete quando houver fotos novas.</small></div><button class="btn s p" data-ea="fotossync">Sincronizar agora</button></div></div>';}
   h+='<div class="sec-t">3. Provas do clube (Taça, Magusto, Natal…)</div><p class="nota">Esconder tira a prova da lista dos atletas.</p><div class="lst">'+(clube.map(p=>{const o=CTRL.ocultas.includes(p.nome);return'<div class="lrow"><div class="t"><span>'+esc(p.nome)+'</span><small>'+fdata(p.data)+' · '+esc(p.estado||'')+(o?' · escondido':'')+'</small></div><button class="btn s" data-ea="ocultar" data-nome="'+esc(p.nome)+'">'+(o?'Mostrar':'Esconder')+'</button></div>'}).join('')||'<div class="nota">Sem provas de clube.</div>')+'</div>';
   h+='<div class="sec-t">4. Links</div><div class="lst"><div class="lrow"><div class="t"><b style="color:var(--text)">TV do projetor</b><small class="code" style="display:inline-block;margin-top:3px">vizelgolfe.net/publico.html?modo=tv</small></div><button class="btn s p" data-copia="https://vizelgolfe.net/publico.html?modo=tv">Copiar</button></div><div class="lrow"><div class="t"><b style="color:var(--text)">Atletas e sócios</b><small class="code" style="display:inline-block;margin-top:3px">vizelgolfe.net/publico.html</small></div><button class="btn s p" data-copia="https://vizelgolfe.net/publico.html">Copiar</button></div><div class="lrow"><div class="t"><b style="color:var(--text)">Ver como os atletas veem</b></div><a class="btn s" href="publico.html" target="_blank" rel="noopener">Abrir ↗</a></div></div>';
   w.innerHTML=h}
+
+
+/* ---------- fotos dos sócios nas tabelas internas ---------- */
+let AF={f:{},s:{}};
+function avKey(n){const t=String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean);return t.length>1?t[0]+'_'+t[t.length-1]:''}
+function av(n){const k=avKey(n);if(!k)return'';const f=AF.f[k];
+  if(f)return'<img class="avs" src="'+f+'" alt="">';
+  if(AF.s[k]){const t=String(n).trim().split(/\s+/);return'<span class="avs mono">'+esc(((t[0]||'')[0]||'')+((t.length>1?t[t.length-1][0]:'')||'')).toUpperCase()+'</span>'}
+  return''}
+async function carregarAF(){try{const sn=await get(ref(rt,'/portal/socios'));const soc=sn.val()||{},cnt={};
+  Object.values(soc).forEach(v=>{if(v&&v.nome){const k=avKey(v.nome);if(k)cnt[k]=(cnt[k]||0)+1}});
+  const f={},sm={};Object.values(soc).forEach(v=>{if(!v||!v.nome)return;const k=avKey(v.nome);if(!k||cnt[k]!==1)return;if(v.foto)f[k]=v.foto;else sm[k]=1});
+  AF={f,s:sm};
+  try{if(typeof renderVista==='function')renderVista()}catch(e){}try{renderClass()}catch(e){}
+}catch(e){}}
+/* ---------- fotos dos atletas nos resultados públicos ---------- */
+const _nrmF=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean);
+const chaveFoto=n=>{const t=_nrmF(n);return t.length>1?t[0]+'_'+t[t.length-1]:(t[0]||'')};
+function miniFoto(src){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=120;c.height=156;
+  const r=Math.max(120/im.width,156/im.height),w=im.width*r,h=im.height*r;c.getContext('2d').drawImage(im,(120-w)/2,0,w,h);res(c.toDataURL('image/jpeg',0.8))};im.onerror=()=>res(null);im.src=src})}
+async function sincronizarFotos(){
+  toast('A ler sócios e consentimentos…');
+  const [sn,cn]=await Promise.all([get(ref(rt,'/portal/socios')),get(ref(rt,'/portal/consentimentos'))]);
+  const soc=sn.val()||{},con=cn.val()||{};
+  const por={},sem={};let semCons=0,semFoto=0;
+  Object.entries(soc).forEach(([k,v])=>{if(!v||!v.nome)return;const ch0=chaveFoto(v.nome);if(ch0.includes('_'))sem[ch0]=(sem[ch0]||0)+1;if(!v.foto){semFoto++;return}
+    if(con[k]&&con[k].fotos===false){semCons++;return}
+    const ch=chaveFoto(v.nome);if(!ch)return;(por[ch]=por[ch]||[]).push(v)});
+  const m={};let amb=[];
+  for(const [ch,l] of Object.entries(por)){if(l.length>1||sem[ch]>1){amb.push(l[0].nome);continue}
+    const d=await miniFoto(l[0].foto);if(d)m[ch]=d}
+  const n=Object.keys(m).length;
+  const s=Object.keys(sem).filter(k=>sem[k]===1&&!m[k]);
+  await setDoc(doc(fs,COL,'fotos'),{m,s,n,atualizadoEm:new Date().toISOString()});
+  const ver=await getDoc(doc(fs,COL,'fotos'));
+  const ok=ver.exists()&&Object.keys(ver.data().m||{}).length===n;
+  ECR.fotosInfo=n+' fotos publicadas · '+semCons+' com recusa RGPD (excluídos) · '+semFoto+' sócios sem foto'+(amb.length?' · nomes repetidos ignorados: '+amb.join(', '):'');
+  renderEcras();
+  toast(ok?'✅ '+n+' fotos sincronizadas (confirmado).':'⚠ Não ficou confirmado. Tenta outra vez.',!ok);
+}
 $('sec-ecras').addEventListener('change',ev=>{const t=ev.target;
   if(t.id==='e-fonte'){ECR.fonte=t.value;renderEcras()}else if(t.id==='e-prova'){ECR.prova=t.value;ECR.vista='geral';renderEcras()}else if(t.id==='e-vista')ECR.vista=t.value;else if(t.id==='e-cat')ECR.cat=t.value;else if(t.id==='e-nac')ECR.nac=t.value;else if(t.id==='e-ts')ECR.tsel=t.value});
 $('sec-ecras').addEventListener('click',async ev=>{
@@ -1200,8 +1245,16 @@ $('sec-ecras').addEventListener('click',async ev=>{
       await gravarCtrl({fonte:'camp',camp:{prova:c?c.nome:'__anual__',vista:j},livre:{id:''},categoria:''});ECR._ini=false;toast('✅ Reposto.')}
     else if(a==='retirar'){await gravarCtrl({publicados:CTRL.publicados.filter(p=>p.id!==b.dataset.id),naoPublicar:[...(CTRL.naoPublicar||[]),b.dataset.id]});toast('Retirado.')}
     else if(a==='publicar'){await publicar([b.dataset.id],false)}
-    else if(a==='publico'){const lig=CTRL.publicoAtivo===false;await gravarCtrl({publicoAtivo:lig});toast(lig?'✅ Link público ligado.':'Link público desligado.')}
+    else if(a==='publico'){const lig=CTRL.publicoAtivo===false;
+      await update(ref(rt,'/portal'),{publicoAtivo:lig});            // fechadura real dos torneios livres (Realtime Database)
+      await gravarCtrl({publicoAtivo:lig});                          // fechadura real do Campeonato/Nacional/Taça (Firestore) + mensagem na página
+      const [fb,rb]=await Promise.all([getDoc(doc(fs,COL,'tv_controlo')),get(ref(rt,'/portal/publicoAtivo'))]);
+      const okF=fb.exists()&&(fb.data().publicoAtivo!==false)===lig,okR=rb.val()===lig;
+      if(okF&&okR)toast(lig?'✅ Link público LIGADO (confirmado nas duas bases de dados).':'🔒 Link público DESLIGADO (confirmado nas duas bases de dados).');
+      else toast('⚠ Não ficou confirmado em ambas as bases de dados. Tenta outra vez.',true)}
     else if(a==='tacapub'){const lig=!CTRL.tacaPublica;await gravarCtrl({tacaPublica:lig});toast(lig?'✅ Taça visível no link público.':'Taça retirada do link público.')}
+    else if(a==='fotospub'){const lig=CTRL.fotosPublicas===false;await gravarCtrl({fotosPublicas:lig});toast(lig?'✅ Fotos visíveis nos resultados públicos.':'Fotos retiradas dos resultados públicos.')}
+    else if(a==='fotossync'){b.disabled=true;try{await sincronizarFotos()}finally{b.disabled=false}}
     else if(a==='auto'){const lig=!CTRL.autoPublicar;await gravarCtrl(lig?{autoPublicar:true,autoPublicarDesde:Date.now()}:{autoPublicar:false});toast(lig?'Publicação automática ligada.':'Publicação automática desligada.')}
     else if(a==='ocultar'){const n=b.dataset.nome,o=CTRL.ocultas.includes(n);await gravarCtrl({ocultas:o?CTRL.ocultas.filter(x=>x!==n):[...CTRL.ocultas,n]})}
   }catch(e){toast('Não foi possível guardar ('+((e&&e.code)||'erro')+').',true)}});
@@ -1228,7 +1281,7 @@ function renderNac(){
     const at=cats[cat],disc=vert[cat]||'mini',isMini=['Homens','Senhoras','H','S'].some(g=>cat===g||cat.startsWith(g))||disc==='mini',cor=isMini?corMini:corPeter,maxV=Math.max(...at.map(a=>(a.voltas||[]).length),0);
     h+='<div class="bloco"><h3>'+esc(cat)+' · '+at.length+'</h3><div class="tw"><table><thead><tr><th>#</th><th class="l">Atleta</th>'+Array.from({length:maxV},(_,i)=>'<th>V'+(i+1)+'</th>').join('')+'<th>Total</th><th>Sit.</th></tr></thead><tbody>'+
       at.map((a,i)=>{const vz=isVzgN(a.clube)&&!VZG_EXC.includes(a.nome);const cel=Array.from({length:maxV},(_,k)=>{const v=(a.voltas||[])[k],n=num(v);return n===null?'<td><span class="v cv-null">–</span></td>':'<td><span class="v '+(n===126?'cv-gray':cor(n))+'">'+n+'</span></td>'}).join('');const nV=(a.voltas||[]).filter(v=>num(v)!==null).length;
-        return'<tr data-nat="'+esc(cat)+'|'+i+'" style="cursor:pointer" title="Ver as voltas deste atleta" class="'+(i===0?'p1':i===1?'p2':i===2?'p3':'')+(vz?' vzg':'')+'"><td class="pos">'+(a.rank||'–')+'</td><td class="nome">'+esc(a.nome)+'<div style="font-size:.7rem;color:var(--text3);font-weight:500">'+esc(a.clube||'')+'</div></td>'+cel+'<td class="tot">'+(a.dnf?'<span class="b">DNF</span>':'<span class="v '+corTotalNac(a.total,nV,isMini?'mini':'peter')+'">'+(a.total||'–')+'</span>')+'</td><td>'+(a.dnf?'':(a.completo?'✅':'⏳'))+'</td></tr>'}).join('')+'</tbody></table></div></div>'});
+        return'<tr data-nat="'+esc(cat)+'|'+i+'" style="cursor:pointer" title="Ver as voltas deste atleta" class="'+(i===0?'p1':i===1?'p2':i===2?'p3':'')+(vz?' vzg':'')+'"><td class="pos">'+(a.rank||'–')+'</td><td class="nome">'+av(a.nome)+esc(a.nome)+'<div style="font-size:.7rem;color:var(--text3);font-weight:500">'+esc(a.clube||'')+'</div></td>'+cel+'<td class="tot">'+(a.dnf?'<span class="b">DNF</span>':'<span class="v '+corTotalNac(a.total,nV,isMini?'mini':'peter')+'">'+(a.total||'–')+'</span>')+'</td><td>'+(a.dnf?'':(a.completo?'✅':'⏳'))+'</td></tr>'}).join('')+'</tbody></table></div></div>'});
   const abertoAntes=document.getElementById('n-upd')?.open;w.innerHTML=h;if(abertoAntes)$('n-upd').open=true}
 const WORKER_URL='https://vzg-nacional.ruigoncalves1968.workers.dev';
 function extrairNome(url){const m=url.match(/\/([\w]+)\/result/);return m?m[1].toUpperCase()+' 2026':'Prova Nacional';}
