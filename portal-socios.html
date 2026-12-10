@@ -835,6 +835,7 @@ input,select,textarea{color:#f2f6ff}
         <button class="btn btn-outline" onclick="abrirRelatorioDevedores()">📊 Devedores</button>
         <button class="btn btn-outline" onclick="imprimirListagemSocios()">🖨️ Listagem</button>
         <button class="btn btn-outline" onclick="imprimirFichasTodas()">📋 Todas as Fichas</button>
+        <button class="btn btn-outline" onclick="abrirImpFotos()">📷 Importar fotos</button>
         <button class="btn btn-accent" onclick="openModalSocio()">+ Novo Sócio</button>
       </div>
 
@@ -2303,6 +2304,23 @@ input,select,textarea{color:#f2f6ff}
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeModal('modal-torneio')">Cancelar</button>
       <button class="btn btn-accent" onclick="gravarTorneio()">💾 Gravar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL IMPORTAR FOTOS EM LOTE -->
+<div class="modal-overlay" id="modal-impfotos">
+  <div class="modal" style="max-width:860px">
+    <div class="modal-header"><h3>📷 Importar fotos de sócios (em lote)</h3></div>
+    <div class="modal-body">
+      <p style="font-size:13px;margin-bottom:10px">1) Escolhe o ficheiro <b>fotos-socios.json</b> (guardado no teu computador/telemóvel — não é publicado).<br>2) Confirma a correspondência foto ↔ sócio. 3) Clica em <b>Gravar fotos</b>.</p>
+      <input type="file" id="impfotos-file" accept=".json,application/json" onchange="lerImpFotos(this)" style="margin-bottom:10px">
+      <div id="impfotos-lista" style="max-height:420px;overflow:auto"></div>
+      <div id="impfotos-resumo" style="font-size:13px;font-weight:700;margin-top:8px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-impfotos')">Fechar</button>
+      <button class="btn btn-accent" id="impfotos-ok" onclick="gravarImpFotos()" disabled>📷 Gravar fotos</button>
     </div>
   </div>
 </div>
@@ -6285,6 +6303,78 @@ window.addEventListener('message', e => {
   if(e.origin!==location.origin || !e.data || e.data.vzgCal!=='inscrever') return;
   ['soc','adm'].forEach(m=>{ const w=document.getElementById(m+'-cal-wrap'); if(w && w.style.display!=='none') toggleCalTorn(m); });
 });
+
+
+// ─── IMPORTAR FOTOS EM LOTE ─────────────────────────
+window._impFotos = [];
+let _impCons = {};
+const _nrm = t => (t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean);
+window.abrirImpFotos = function(){
+  _impFotos = [];
+  document.getElementById('impfotos-file').value = '';
+  document.getElementById('impfotos-lista').innerHTML = '<div style="color:var(--text2);font-size:13px">Ainda sem ficheiro.</div>';
+  document.getElementById('impfotos-resumo').textContent = '';
+  document.getElementById('impfotos-ok').disabled = true;
+  openModal('modal-impfotos');
+};
+window.lerImpFotos = async function(inp){
+  const f = inp.files[0]; if(!f) return;
+  let arr;
+  try { arr = JSON.parse(await f.text()); if(!Array.isArray(arr)) throw 0; }
+  catch(e){ toast('Ficheiro inválido.', 'error'); return; }
+  try { const sn = await get(ref(db,'portal/consentimentos')); _impCons = sn.val() || {}; } catch(e){ _impCons = {}; }
+  const lista = Object.entries(socios||{}).map(([k,v]) => ({k, nome:v.nome||'', t:_nrm(v.nome), foto:!!v.foto}))
+                      .sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
+  _impFotos = arr.map(e => {
+    const t = _nrm(e.nome), first = t[0], last = t[t.length-1];
+    let cand = lista.filter(s => s.t.length && s.t[0]===first && s.t[s.t.length-1]===last);
+    if(!cand.length) cand = lista.filter(s => s.t.includes(first) && s.t.includes(last));
+    const k = cand.length===1 ? cand[0].k : '';
+    return {...e, cand: cand.map(c=>c.k), key:k, lista};
+  });
+  renderImpFotos();
+};
+function _impLinha(e,i){
+  const s = e.key ? socios[e.key] : null;
+  const c = e.key ? _impCons[e.key] : null;
+  const cons = !e.key ? '' : (c ? (c.fotos ? '<span style="color:#2ecc71">✅ autoriza fotos</span>' : '<span style="color:#ff6b6b">❌ recusou fotos</span>') : '<span style="color:#f0a030">⚠ sem resposta RGPD</span>');
+  const tem = s && s.foto ? '<span style="color:#f0a030">já tem foto</span>' : '';
+  const opts = '<option value="">— escolher sócio —</option>' + e.lista.map(x=>`<option value="${x.k}" ${x.k===e.key?'selected':''}>${_esc(x.nome)}</option>`).join('');
+  return `<tr style="border-bottom:1px solid var(--border2)">
+    <td style="padding:6px"><input type="checkbox" class="impf-chk" data-i="${i}" ${e._on?'checked':''} onchange="_impFotos[${i}]._on=this.checked;resumoImpFotos()"></td>
+    <td style="padding:6px"><img src="${e.foto}" style="width:48px;height:62px;object-fit:cover;border-radius:6px"></td>
+    <td style="padding:6px;font-size:13px;font-weight:700">${_esc(e.nome)}${e.excluir?'<br><span style="color:#f0a030;font-weight:400;font-size:11px">marcada como exceção</span>':''}</td>
+    <td style="padding:6px"><select style="max-width:230px" onchange="_impFotos[${i}].key=this.value;_impFotos[${i}]._on=false;renderImpFotos()">${opts}</select><div style="font-size:11px;margin-top:2px">${cons} ${tem}${e.cand.length>1?' <span style="color:#f0a030">· '+e.cand.length+' possíveis</span>':''}</div></td></tr>`;
+}
+window.renderImpFotos = function(){
+  _impFotos.forEach(e => { if(e._on===undefined){ const c=e.key?_impCons[e.key]:null; const s=e.key?socios[e.key]:null;
+    e._on = !!e.key && !e.excluir && !(c && c.fotos===false) && !(s && s.foto); } });
+  document.getElementById('impfotos-lista').innerHTML = '<table style="width:100%;border-collapse:collapse">'+_impFotos.map(_impLinha).join('')+'</table>';
+  resumoImpFotos();
+};
+window.resumoImpFotos = function(){
+  const on = _impFotos.filter(e=>e._on && e.key);
+  const dup = new Set(on.map(e=>e.key)).size !== on.length;
+  const semSocio = _impFotos.filter(e=>!e.key).length;
+  document.getElementById('impfotos-resumo').innerHTML = `${on.length} foto(s) selecionada(s) de ${_impFotos.length}` + (semSocio?` · ${semSocio} sem sócio associado`:'') + (dup?' · <span style="color:#ff6b6b">⚠ dois ficheiros para o mesmo sócio</span>':'');
+  document.getElementById('impfotos-ok').disabled = !on.length || dup;
+};
+window.gravarImpFotos = async function(){
+  const on = _impFotos.filter(e=>e._on && e.key);
+  if(!on.length) return;
+  const btn = document.getElementById('impfotos-ok'); btn.disabled = true;
+  let ok = 0, falhas = [];
+  for(const e of on){
+    try { await update(ref(db, `/portal/socios/${e.key}`), { foto: e.foto }); if(socios[e.key]) socios[e.key].foto = e.foto; ok++; }
+    catch(err){ falhas.push(e.nome); }
+    btn.textContent = `A gravar… ${ok+falhas.length}/${on.length}`;
+  }
+  btn.textContent = '📷 Gravar fotos';
+  if(falhas.length) toast(`${ok} gravadas; falharam: ${falhas.join(', ')}`, 'error');
+  else toast(`✅ ${ok} fotos gravadas nos cartões e fichas.`);
+  try { renderSocios(); } catch(_){}
+  closeModal('modal-impfotos');
+};
 
 // ─── IMPORTAR CALENDÁRIO 2027 ───────────────────────
 const CAL2027 = [
