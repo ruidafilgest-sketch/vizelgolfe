@@ -6336,6 +6336,16 @@ window.fichaMudarFoto = function(key){
   };
   inp.click();
 };
+window.fichaToggleFotoPublica = async function(key){
+  const s = socios[key]; if(!s || !s.foto) return;
+  const novo = s.fotoPublica === false;   // OFF -> ON ; ON -> OFF
+  try {
+    await update(ref(db, `/portal/socios/${key}`), { fotoPublica: novo });
+    s.fotoPublica = novo;
+    toast(novo ? '📣 Foto ATIVA nos resultados. Faz "Sincronizar agora" no programa de resultados.' : '🔒 Foto só na ficha (fora dos resultados). Faz "Sincronizar agora" no programa de resultados.');
+    abrirFicha(key);
+  } catch(err){ toast('Erro: ' + (err.message||err), 'error'); }
+};
 window.fichaApagarFoto = async function(key){
   const s = socios[key]; if(!s || !s.foto) return;
   if(!confirm('Apagar a foto de ' + (s.nome||'este sócio') + '?')) return;
@@ -7242,7 +7252,9 @@ window.abrirFicha = function(key) {
       <div style="display:flex;gap:4px">
         <button class="btn btn-outline" style="padding:4px 8px;font-size:11px" onclick="fichaMudarFoto('${key}')">📷 ${s.foto ? 'Mudar' : 'Adicionar'}</button>
         ${s.foto ? `<button class="btn btn-danger" style="padding:4px 8px;font-size:11px" onclick="fichaApagarFoto('${key}')">🗑️ Apagar</button>` : ''}
-      </div></div>`;
+      </div>
+      ${s.foto ? `<button onclick="fichaToggleFotoPublica('${key}')" title="Se estiver OFF, a foto fica só na ficha e no cartão — não vai para os resultados públicos nem para a TV" style="padding:5px 9px;font-size:11px;font-weight:800;border-radius:20px;cursor:pointer;border:2px solid ${s.fotoPublica===false?'var(--border2)':'#2ecc71'};background:${s.fotoPublica===false?'transparent':'rgba(46,204,113,.15)'};color:${s.fotoPublica===false?'var(--text2)':'#2ecc71'}">📣 Resultados: ${s.fotoPublica===false?'OFF':'ON'}</button>` : ''}
+      </div>`;
 
   html += `<div style="background:linear-gradient(135deg,var(--bg2),var(--bg3));padding:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
     ${fotoBox}

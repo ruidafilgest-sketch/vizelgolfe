@@ -1237,19 +1237,20 @@ async function sincronizarFotos(){
   toast('A ler sócios e consentimentos…');
   const [sn,cn]=await Promise.all([get(ref(rt,'/portal/socios')),get(ref(rt,'/portal/consentimentos'))]);
   const soc=sn.val()||{},con=cn.val()||{};
-  const K=indiceSocios(soc),P={};let recusa=0,semFoto=0,sociosN=0;const duvida=[];
+  const K=indiceSocios(soc),P={};let recusa=0,semFoto=0,sociosN=0,ocultas=0;const duvida=[];
   try{const al=await getDoc(doc(fs,COL,'fotos_alias'));if(al.exists())Object.entries(al.data().m||{}).forEach(([k,id])=>{if(soc[id])K[k]=id})}catch(e){}
   const usado=new Set(Object.values(K));
   for(const [id,v] of Object.entries(soc)){if(!v||!v.nome)continue;sociosN++;
     if(!v.foto){semFoto++;continue}
     if(con[id]&&con[id].fotos===false){recusa++;continue}
+    if(v.fotoPublica===false){ocultas++;continue}
     const d=await miniFoto(v.foto);if(d)P[id]=d;
     const t=_tk(v.nome);if(t.length<2||K[t[0]+'_'+t[t.length-1]]!==id)duvida.push(v.nome)}
   const n=Object.keys(P).length;
   await setDoc(doc(fs,COL,'fotos'),{p:P,k:K,n,atualizadoEm:new Date().toISOString()});
   const ver=await getDoc(doc(fs,COL,'fotos'));
   const ok=ver.exists()&&Object.keys(ver.data().p||{}).length===n;
-  ECR.fotosInfo=n+' fotos publicadas · '+semFoto+' sócios sem foto (monograma) · '+recusa+' com recusa RGPD (monograma)'+(duvida.length?' · nome em dúvida (confirma na ficha): '+duvida.join(', '):'');
+  ECR.fotosInfo=n+' fotos publicadas · '+semFoto+' sócios sem foto (monograma) · '+recusa+' com recusa RGPD (monograma) · '+ocultas+' com foto só na ficha (OFF, monograma)'+(duvida.length?' · nome em dúvida (confirma na ficha): '+duvida.join(', '):'');
   renderEcras();
   toast(ok?'✅ '+n+' fotos sincronizadas (confirmado).':'⚠ Não ficou confirmado. Tenta outra vez.',!ok);
 }
