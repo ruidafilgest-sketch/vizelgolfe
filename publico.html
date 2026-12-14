@@ -256,6 +256,7 @@ function viewAnual(){
   return{sub,slides:slidesDe(lista,cab,fn),info:infoRank()};
 }
 
+const CLASS_OFICIAL={'Campeonato de Vizela 2026':{excluir:['Nuno Cunha'],ordem:{'Juniores':['Guilherme Pinto','Helder Tropa']}}};
 function viewProva(nome,vista){
   if(D.erro.rank&&!D.rank)return{msg:'Não foi possível ler os resultados ('+esc(D.erro.rank)+').'};
   const prova=listaProvas().find(p=>p.nome===nome);
@@ -269,6 +270,11 @@ function viewProva(nome,vista){
     lista=entradasRank().map(r=>{const ps=(r.participacoes||[]).filter(p=>p.prova===prova.nome);
       return{...r,ps,pts:soma(ps,'pontos'),tac:soma(ps,'total'),n:ps.length}}).filter(r=>r.n>0);
     lista.sort((a,b)=>b.pts-a.pts||a.tac-b.tac||a.nome.localeCompare(b.nome,'pt'));
+    {const O=CLASS_OFICIAL[prova.nome];if(O){ /* classificação final oficializada: só apresentação, não altera pontos */
+      lista=lista.filter(r=>!(O.excluir||[]).includes(r.nome));
+      const ord=O.ordem||{};Object.keys(ord).forEach(cat=>{const L=ord[cat],pos=[],it=[];lista.forEach((r,i)=>{if(r.categoria===cat){pos.push(i);it.push(r)}});
+        it.sort((x,y)=>{const a=L.indexOf(x.nome),b=L.indexOf(y.nome);return(a<0?99:a)-(b<0?99:b)});pos.forEach((i,k)=>lista[i]=it[k])});
+      sub+=' · Final oficial'}}
     cab=th('#','c')+th('Atleta')+js.map(j=>th('J'+j,'c')).join('')+th('Pontos','r');
     fn=(r,i)=>'<tr class="'+posCls(i).trim()+'"><td class="pos">'+(i+1)+'</td><td>'+linhaNome(D.atletas[r.id]?.clube,r.nome)+'</td>'+
       js.map(j=>{const p=r.ps.find(x=>Number(x.jornada)===j);return'<td class="c">'+(p?(p.pontos+'<span class="sm">'+(p.ajuste?'ajuste':p.total+' tac.')+'</span>'):'–')+'</td>'}).join('')+'<td class="tot">'+r.pts+'</td></tr>';
