@@ -232,7 +232,7 @@ const fotoHtml=n=>{if(CTRL.fotosPublicas===false)return'';const r=_nF(n);if(r.le
   if(f)return'<img class="ft" src="'+f+'" alt="">';
   return'<span class="ft mono">'+esc((r[0][0]+r[r.length-1][0]).toUpperCase())+'</span>'};
 const fotoGrande=n=>{const h=fotoHtml(n);return h?h.replace(/class="ft( mono)?"/,'class="ft$1" style="display:block;margin:0 auto .5rem;width:6rem;height:6rem;border-width:3px"')+'':''};
-const linhaNome=(clube,nome,sub)=>'<div class="nm">'+fotoHtml(nome)+clubeHtml(clube)+'<div><div>'+esc(nome)+'</div>'+(sub?'<div class="cl">'+esc(sub)+'</div>':'')+'</div></div>';
+const linhaNome=(clube,nome,sub,semFoto)=>'<div class="nm">'+(semFoto?'':fotoHtml(nome))+clubeHtml(clube)+'<div><div>'+esc(nome)+'</div>'+(sub?'<div class="cl">'+esc(sub)+'</div>':'')+'</div></div>';
 const tabela=(cab,linhas)=>'<table><thead><tr>'+cab+'</tr></thead><tbody>'+linhas+'</tbody></table>';
 const posCls=i=>i<3?' p'+(i+1):'';
 function agruparPorCat(lista){const g={};lista.forEach(x=>{(g[x.categoria||'Sem categoria']??=[]).push(x)});return g}
@@ -325,7 +325,7 @@ function viewNac(){
         return'<td class="c"><span class="chip '+(mapNac[cV(n)]||'vt-neutral')+'">'+n+'</span></td>'}).join('');
       const nV=(a.voltas||[]).filter(v=>voltaVal(v)!==null).length;
       const tc=a.dnf?'':(mapNac[corTotal(a.total,nV,isMini?'mini':'peter')]||'');
-      return'<tr class="'+(posCls(i).trim()+(vz?' vzg':'')).trim()+'"><td class="pos">'+(a.rank||'–')+'</td><td>'+linhaNome(a.clube,a.nome,a.clube)+'</td>'+cells+
+      return'<tr class="'+(posCls(i).trim()+(vz?' vzg':'')).trim()+'"><td class="pos">'+(a.rank||'–')+'</td><td>'+linhaNome(a.clube,a.nome,a.clube,!/vizelgolfe/i.test(a.clube||''))+'</td>'+cells+
         '<td class="r">'+(a.dnf?'<span class="chip nj">DNF</span>':'<span class="chip '+tc+'">'+(a.total||'–')+'</span>')+'</td><td class="c hm">'+(a.dnf?'':(a.completo?'✅':'⏳'))+'</td></tr>'}).join('');
     return{cat,html:tabela(cab,rows)}});
   if(!slides.length)return{sub:'Nacional · '+(d.nome||'Prova Nacional'),msg:'Ainda sem resultados nesta prova.'};
