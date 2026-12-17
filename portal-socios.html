@@ -616,6 +616,7 @@ input,select,textarea{color:#f2f6ff}
         <button class="s-tab active" id="storn-btn-todos" onclick="setSocioTornFilter('todos',this)" style="border:1px solid var(--border2);border-radius:20px;padding:6px 14px">Todos</button>
         <button class="s-tab" id="storn-btn-aberto" onclick="setSocioTornFilter('aberto',this)" style="border:1px solid var(--border2);border-radius:20px;padding:6px 14px">Abertas</button>
         <button class="s-tab" id="storn-btn-inscrito" onclick="setSocioTornFilter('inscrito',this)" style="border:1px solid var(--border2);border-radius:20px;padding:6px 14px">Os meus</button>
+        <span id="torn-ano-soc" style="margin-left:auto"></span>
       </div>
       <select id="socio-filter-torneios" style="display:none"><option value="todos">Todos</option><option value="aberto">Abertas</option><option value="inscrito">Os meus</option></select>
       <div id="socio-torneios-list"></div>
@@ -1419,6 +1420,7 @@ input,select,textarea{color:#f2f6ff}
       </div>
       <div id="adm-cal-wrap" style="display:none"></div>
       <div id="adm-torn-main">
+      <div id="torn-ano-adm" style="margin-bottom:12px"></div>
       <div class="stats-grid" style="margin-bottom:20px">
         <div class="stat-card"><div class="val" id="torn-stat-total" style="font-size:32px">—</div><div class="lbl">Total Torneios</div></div>
         <div class="stat-card"><div class="val" id="torn-stat-abertos" style="font-size:32px;color:var(--green)">—</div><div class="lbl">Inscrições Abertas</div></div>
@@ -2293,6 +2295,17 @@ input,select,textarea{color:#f2f6ff}
           <div style="font-size:11px;color:var(--text2);margin-top:4px">Passa a "Terminado" automaticamente no dia seguinte à data de fim.</div>
         </div>
         <div class="form-group full"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="t-info" style="width:auto"> ℹ️ Apenas informativo (calendário oficial — sem inscrições neste portal)</label></div>
+        <div class="form-group full" style="border:1.5px solid var(--border2);border-radius:10px;padding:12px">
+          <label style="font-weight:800">🏋️ Treino oficial (opcional — só provas nacionais fora de casa)</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px">
+            <input id="t-treino-data" type="date" title="Início do treino" />
+            <input id="t-treino-fim" type="date" title="Fim do treino" />
+            <input id="t-treino-local" type="text" placeholder="Local do treino" />
+          </div>
+        </div>
+        <div class="form-group full"><label>🚗 Opções de deslocação (uma por linha — opcional)</label>
+          <textarea id="t-desloc" rows="4" placeholder="Ex:&#10;Sexta-feira, 19/03 — véspera&#10;Sábado, 20/03 — de manhã (dia da prova)"></textarea>
+        </div>
         <div class="form-group full"><label>📌 Observações (visíveis aos atletas — vertentes e grupos)</label>
           <textarea id="t-obs" rows="3" placeholder="Ex: Grupo A (Homens e Senhoras): Minigolfe · Grupo B (restantes categorias): Petergolfe"></textarea>
         </div>
@@ -2375,6 +2388,7 @@ input,select,textarea{color:#f2f6ff}
         <div class="form-group full"><label>Categoria em que participa</label>
           <input id="insc-categoria" type="text" placeholder="Ex: Homens, Seniores Masc., Veteranos..." />
         </div>
+        <div class="form-group full" id="insc-extras"></div>
         <div class="form-group full"><label>Observações (opcional)</label>
           <textarea id="insc-obs" rows="2" placeholder="Informações adicionais para o admin..."></textarea>
         </div>
@@ -6244,6 +6258,71 @@ function carregarTorneios() {
   });
 }
 
+
+
+// ─── ÉPOCA (ano) — 2026 fica como arquivo opcional ───
+window.tornAnoSel = { adm:null, soc:null };
+// Regra: assim que passa o Jantar de Natal do ano corrente, o programa avança para o ano seguinte (mesmo sem provas)
+window.tornAnoDefault = function(){
+  const hoje=new Date().toLocaleDateString('sv-SE'), ano=+hoje.slice(0,4);
+  const jantarPassou=Object.values(torneios||{}).some(t=>/jantar\s+de\s+natal/i.test(t.nome||'') && (t.data||'').slice(0,4)===String(ano) && (t.datafim||t.data)<hoje);
+  return String(jantarPassou?ano+1:ano);
+};
+window.tornAnosDisp = function(){ return [...new Set([tornAnoDefault(),...Object.values(torneios||{}).map(t=>(t.data||'').slice(0,4)).filter(Boolean)])].sort().reverse(); };
+window.tornAnoEf = function(modo){ const sel=tornAnoSel[modo]; if(sel==='todos') return 'todos'; if(sel && tornAnosDisp().includes(sel)) return sel; return tornAnoDefault(); };
+window.tornAnoOk = function(t,modo){ const a=tornAnoEf(modo); return a==='todos' || !(t.data||'') || (t.data||'').slice(0,4)===a; };
+window.setTornAno = function(modo,v){ tornAnoSel[modo]=v; if(modo==='adm') renderTorneiosAdmin(); else renderTorneisosSocio(); };
+window.tornAnoSelectHtml = function(modo){
+  const an=tornAnosDisp(); if(an.length<2) return '';
+  const ef=tornAnoEf(modo), top=tornAnoDefault();
+  return '<label style="font-size:12px;font-weight:800;color:var(--text2);display:inline-flex;gap:6px;align-items:center">ÉPOCA <select onchange="setTornAno(\''+modo+'\',this.value)" style="padding:6px 10px;border-radius:8px;border:1.5px solid var(--border2);background:var(--input);color:var(--text);font-weight:800;font-size:13px">'
+    +an.map(a=>'<option value="'+a+'"'+(ef===a?' selected':'')+'>'+a+(a<top?' (arquivo)':'')+'</option>').join('')
+    +'<option value="todos"'+(ef==='todos'?' selected':'')+'>Todas</option></select></label>';
+};
+
+// ─── TREINO OFICIAL + DESLOCAÇÃO (4 provas nacionais fora de casa) ───
+window.fmtIntervaloPT = function(a,b){
+  if(!a) return '';
+  const M=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const p=x=>{const q=String(x).split('-');return {d:+q[2],m:+q[1]-1};};
+  const A=p(a); if(!b||b===a) return A.d+' '+M[A.m];
+  const B=p(b); return A.m===B.m ? A.d+' e '+B.d+' '+M[A.m] : A.d+' '+M[A.m]+' a '+B.d+' '+M[B.m];
+};
+window.treinoTxt = function(t){ return t&&t.treinoData ? (fmtIntervaloPT(t.treinoData,t.treinoFim)+(t.treinoLocal?' · '+t.treinoLocal:'')) : ''; };
+window.deslocLista = function(t){ const d=t&&t.desloc; return Array.isArray(d)?d.filter(Boolean):(d&&typeof d==='object'?Object.values(d).filter(Boolean):[]); };
+window.treinoDeslocInfoHtml = function(t){
+  const tt=treinoTxt(t), dl=deslocLista(t); if(!tt&&!dl.length) return '';
+  return '<div style="margin-top:8px;padding:8px 10px;border-left:4px solid #1d4ed8;background:rgba(29,78,216,.10);border-radius:6px;font-size:12.5px;font-weight:700;line-height:1.55">'
+    +(tt?'🏋️ Treino oficial: '+tt+'<br>':'')
+    +(dl.length?'🚗 Deslocação — opções de ida: '+dl.map(x=>_esc(x)).join(' · '):'')+'</div>';
+};
+// formulário (sócio e admin): prefixo 'insc' ou 'admin-insc'
+window.inscExtrasHtml = function(t,pre){
+  const tt=treinoTxt(t), dl=deslocLista(t); if(!tt&&!dl.length) return '';
+  const box='width:20px;height:20px;accent-color:#1d4ed8;flex:none';
+  let h='<div style="margin-top:10px;border:1.5px solid var(--border2);border-radius:10px;padding:12px 14px;font-weight:700">';
+  if(tt) h+='<label style="display:flex;gap:10px;align-items:center;cursor:pointer;font-size:13px"><input type="checkbox" id="'+pre+'-treino" style="'+box+'"> 🏋️ Quero participar no treino oficial <span style="color:var(--text2);font-weight:600">('+_esc(tt)+')</span></label>';
+  if(dl.length){
+    h+='<div style="'+(tt?'margin-top:12px;':'')+'font-size:12px;letter-spacing:.5px;color:var(--text2)">🚗 DESLOCAÇÃO — assinale as opções que lhe servem e a ordem de preferência</div>';
+    dl.forEach((x,k)=>{ h+='<div style="display:flex;gap:10px;align-items:center;margin-top:8px;font-size:13px"><input type="checkbox" class="'+pre+'-dl" data-k="'+k+'" style="'+box+'"><span style="flex:1">'+_esc(x)+'</span>'
+      +'<select class="'+pre+'-dlo" data-k="'+k+'" style="padding:4px 6px;border-radius:6px;border:1px solid var(--border2);background:var(--input);color:var(--text);font-size:12px"><option value="">Ordem</option><option value="1">1º</option><option value="2">2º</option><option value="3">3º</option></select></div>'; });
+  }
+  return h+'</div>';
+};
+window.inscExtrasLer = function(t,pre){
+  const out={}; const tr=document.getElementById(pre+'-treino'); if(tr) out.treino=!!tr.checked;
+  const dl=deslocLista(t); if(dl.length){
+    const sel=[]; document.querySelectorAll('.'+pre+'-dl').forEach(c=>{ if(!c.checked) return; const k=+c.dataset.k;
+      const o=document.querySelector('.'+pre+'-dlo[data-k="'+k+'"]'); sel.push({op:dl[k],ordem:o&&o.value?+o.value:0}); });
+    sel.sort((a,b)=>(a.ordem||9)-(b.ordem||9)); out.desloc=sel; }
+  return out;
+};
+window.inscExtrasResumo = function(i){
+  const p=[]; if(i&&i.treino) p.push('🏋️ Treino: SIM');
+  if(i&&Array.isArray(i.desloc)&&i.desloc.length) p.push('🚗 '+i.desloc.map(x=>(x.ordem?x.ordem+'º ':'')+x.op).join(' · '));
+  return p.join('  |  ');
+};
+
 // ── ADMIN: criar/editar torneio ───────────────────
 window.openModalTorneio = function() {
   editTorneioKey = null;
@@ -6258,6 +6337,7 @@ window.openModalTorneio = function() {
   document.getElementById('t-estado').value = 'aberto';
   document.getElementById('t-desc').value  = '';
   document.getElementById('t-obs').value   = '';
+  ['t-treino-data','t-treino-fim','t-treino-local','t-desloc'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('t-info').checked = false;
   openModal('modal-torneio');
 };
@@ -6276,6 +6356,10 @@ window.editarTorneio = function(key) {
   document.getElementById('t-estado').value = t.estado || 'aberto';
   document.getElementById('t-desc').value   = t.descricao || '';
   document.getElementById('t-obs').value    = t.obs || '';
+  document.getElementById('t-treino-data').value  = t.treinoData||'';
+  document.getElementById('t-treino-fim').value   = t.treinoFim||'';
+  document.getElementById('t-treino-local').value = t.treinoLocal||'';
+  document.getElementById('t-desloc').value       = deslocLista(t).join('\n');
   document.getElementById('t-info').checked = !!t.info;
   openModal('modal-torneio');
 };
@@ -6440,20 +6524,31 @@ window.gravarImpFotos = async function(){
 
 // ─── IMPORTAR CALENDÁRIO 2027 ───────────────────────
 const CAL2027 = [
-  {nome:'Torneio dos Reis',tipo:'Vizelgolfe',local:'Vizela',data:'2027-01-08',datafim:'',obs:''},
-  {nome:'1ª Jornada CNI — CMP',tipo:'Nacional',local:'Porto',data:'2027-03-20',datafim:'2027-03-21',obs:'Grupo A (Homens, Senhoras e Juniores): Minigolfe\nGrupo B (Seniores M/F e Veteranos Homens): Petergolfe'},
-  {nome:'2ª Jornada CNI — MCL',tipo:'Nacional',local:'Lamego',data:'2027-04-17',datafim:'2027-04-18',obs:'Grupo A (Homens, Senhoras e Juniores): Feltgolfe\nGrupo B (Seniores M/F e Veteranos Homens): Minigolfe'},
-  {nome:'CMCN — Torneio Costa Nova (Palheiros)',tipo:'Clube',local:'Costa Nova',data:'2027-05-08',datafim:'2027-05-09',obs:''},
-  {nome:'CNC — Campeonato Nacional de Clubes',tipo:'Nacional',local:'Portel',data:'2027-05-22',datafim:'2027-05-23',obs:'Homens: Feltgolfe\nOutros: Miniaturgolfe'},
-  {nome:'MCP — 51º Torneio de Aniversário',tipo:'Clube',local:'Oeiras',data:'2027-06-05',datafim:'2027-06-06',obs:''},
-  {nome:'3ª Jornada CNI — VZG',tipo:'Nacional',local:'Vizela',data:'2027-06-19',datafim:'2027-06-20',obs:'Grupo A (Homens, Senhoras e Juniores): Minigolfe\nGrupo B (Seniores M/F e Veteranos Homens): Petergolfe'},
-  {nome:'CMP — Torneio Minigolfe Porto',tipo:'Clube',local:'Porto',data:'2027-06-26',datafim:'2027-06-27',obs:''},
-  {nome:'NFC — Torneio Necessidades FC',tipo:'Clube',local:'Barcelos',data:'2027-07-17',datafim:'2027-07-18',obs:''},
-  {nome:'NFC — Torneio Necessidades FC',tipo:'Clube',local:'Barcelos',data:'2027-08-07',datafim:'2027-08-08',obs:''},
-  {nome:'MCL — Torneio Minigolfe Clube Lamego',tipo:'Clube',local:'Lamego',data:'2027-09-04',datafim:'2027-09-05',obs:''},
-  {nome:'Torneio Vizelgolfe',tipo:'Vizelgolfe',local:'Vizela',data:'2027-09-18',datafim:'2027-09-19',obs:''},
-  {nome:'ADA — Torneio de Clube',tipo:'Clube',local:'Portel',data:'2027-10-02',datafim:'2027-10-03',obs:''},
-  {nome:'VII Open de Portugal',tipo:'Open',local:'Vilamoura',data:'2027-11-13',datafim:'2027-11-14',obs:''},
+  {nome:'Torneio dos Reis',tipo:'Vizelgolfe',local:'Vizela',data:'2027-01-09',datafim:'',obs:'Minigolfe · Petergolfe'},
+  {nome:'Campeonato de Vizela 2027 — 1ª Jornada',tipo:'Vizelgolfe',local:'Vizela',data:'2027-02-13',datafim:'',obs:'Minigolfe · Petergolfe'},
+  {nome:'Campeonato de Vizela 2027 — 2ª Jornada',tipo:'Vizelgolfe',local:'Vizela',data:'2027-03-06',datafim:'',obs:'Minigolfe · Petergolfe'},
+  {nome:'1ª Jornada CNI — Porto',tipo:'Nacional',local:'Porto',data:'2027-03-20',datafim:'2027-03-21',obs:'Grupo A (Homens, Senhoras e Juniores): Minigolfe\nGrupo B (Seniores M/F e Veteranos Homens): Petergolfe',treinoData:'2027-03-13',treinoFim:'2027-03-14',treinoLocal:'Porto',desloc:['Sexta-feira, 19/03 — véspera','Sábado, 20/03 — de manhã (dia da prova)']},
+  {nome:'Campeonato de Vizela 2027 — 3ª Jornada',tipo:'Vizelgolfe',local:'Vizela',data:'2027-04-03',datafim:'',obs:'Minigolfe · Petergolfe'},
+  {nome:'2ª Jornada CNI — Lamego',tipo:'Nacional',local:'Lamego',data:'2027-04-17',datafim:'2027-04-18',obs:'Grupo A (Homens, Senhoras e Juniores): Feltgolfe\nGrupo B (Seniores M/F e Veteranos Homens): Minigolfe',treinoData:'2027-04-10',treinoFim:'2027-04-11',treinoLocal:'Lamego',desloc:['Quinta-feira, 15/04 — véspera','Sexta-feira, 16/04 — de manhã','Sexta-feira, 16/04 — ao final do dia','Sábado, 17/04 — de manhã (dia da prova)']},
+  {nome:'Campeonato de Vizela 2027 — 4ª Jornada',tipo:'Vizelgolfe',local:'Vizela',data:'2027-05-01',datafim:'',obs:'Minigolfe · Petergolfe'},
+  {nome:'Torneio Clube Minigolfe Costa Nova (CMCN)',tipo:'Clube',local:'Costa Nova · Aveiro',data:'2027-05-08',datafim:'2027-05-09',obs:''},
+  {nome:'CNC — Campeonato Nacional de Clubes',tipo:'Nacional',local:'Portel',data:'2027-05-22',datafim:'2027-05-23',obs:'Homens: Feltgolfe\nOutros: Miniaturgolfe',treinoData:'2027-05-15',treinoFim:'2027-05-16',treinoLocal:'Portel',desloc:['Quinta-feira, 20/05 — véspera','Sexta-feira, 21/05 — de manhã','Sexta-feira, 21/05 — ao final do dia','Sábado, 22/05 — de manhã (dia da prova)']},
+  {nome:'Torneio Minigolfe Clube de Portugal (MCP)',tipo:'Clube',local:'Oeiras - Lisboa',data:'2027-06-05',datafim:'2027-06-06',obs:''},
+  {nome:'3ª Jornada CNI — Vizela',tipo:'Nacional',local:'Vizela',data:'2027-06-19',datafim:'2027-06-20',obs:'Grupo A (Homens, Senhoras e Juniores): Minigolfe\nGrupo B (Seniores M/F e Veteranos Homens): Petergolfe'},
+  {nome:'Torneio Clube Minigolfe do Porto (CMP)',tipo:'Clube',local:'Porto',data:'2027-06-26',datafim:'2027-06-27',obs:''},
+  {nome:'Torneio Solidário Vizelgolfe',tipo:'Vizelgolfe',local:'Vizela',data:'2027-07-03',datafim:'',obs:''},
+  {nome:'Torneio Necessidades Futebol Clube (NFC)',tipo:'Clube',local:'Barqueiros · Barcelos',data:'2027-07-17',datafim:'2027-07-18',obs:''},
+  {nome:'Torneio Amigos Vizelgolfe',tipo:'Vizelgolfe',local:'Vizela',data:'2027-07-24',datafim:'',obs:''},
+  {nome:'Torneio Necessidades Futebol Clube (NFC)',tipo:'Clube',local:'Barqueiros · Barcelos',data:'2027-08-07',datafim:'2027-08-08',obs:''},
+  {nome:'Torneio Minigolfe Clube de Lamego (MCL)',tipo:'Clube',local:'Lamego',data:'2027-09-04',datafim:'2027-09-05',obs:''},
+  {nome:'Torneio da Vizelgolfe',tipo:'Vizelgolfe',local:'Vizela',data:'2027-09-18',datafim:'2027-09-19',obs:''},
+  {nome:'Torneio da ADA Portel',tipo:'Clube',local:'Portel',data:'2027-10-02',datafim:'2027-10-03',obs:''},
+  {nome:'Taça de Portugal — FPM',tipo:'Nacional',local:'A definir',data:'2027-10-16',datafim:'2027-10-17',obs:'Data a confirmar pela FPM: 9-10 ou 16-17 de Outubro · circuito a homologar pela FPM',desloc:['Véspera — de manhã','Véspera — ao final do dia','Dia da prova — de manhã']},
+  {nome:'Taça de Vizela Vizelgolfe',tipo:'Vizelgolfe',local:'Vizela',data:'2027-10-30',datafim:'',obs:''},
+  {nome:'Torneio Magustos Vizelgolfe',tipo:'Vizelgolfe',local:'Vizela',data:'2027-11-06',datafim:'',obs:''},
+  {nome:'VII Open de Mos',tipo:'Open',local:'Vilamoura',data:'2027-11-13',datafim:'2027-11-14',obs:''},
+  {nome:'Torneio de Natal Vizelgolfe',tipo:'Vizelgolfe',local:'Vizela',data:'2027-12-18',datafim:'',obs:''},
+  {nome:'Jantar de Natal Vizelgolfe',tipo:'Vizelgolfe',local:'Vizela',data:'2027-12-18',datafim:'',obs:''},
   {nome:'WAGM (MOS)',tipo:'Internacional',local:'Czernica / POL',data:'2027-06-09',datafim:'2027-06-11',obs:'',info:true},
   {nome:'YEC — Campeonato da Europa de Jovens',tipo:'Internacional',local:'Landskrona / SWE',data:'2027-08-12',datafim:'2027-08-14',obs:'',info:true},
   {nome:'SWC — Campeonato do Mundo de Seniores',tipo:'Internacional',local:'Cheb / CZE',data:'2027-08-18',datafim:'2027-08-21',obs:'',info:true},
@@ -6481,7 +6576,7 @@ window.importarCal2027=async function(){
       if(dias&&!c.info){const d=new Date(c.data+'T12:00:00');d.setDate(d.getDate()-dias);prazo=d.toLocaleDateString('sv-SE');}
       const fed=(c.tipo!=='Vizelgolfe');
       await push(ref(db,'/portal/torneios'),{nome:c.nome,tipo:c.tipo,local:c.local,data:c.data,datafim:c.datafim,prazo,vagas:0,estado:c.info?'fechado':estado,info:!!c.info,
-        obs:c.obs||'',descricao:c.info?'Prova internacional — apenas informativo (calendário oficial FPM 2027). Inscrições através da FPM.':(fed?'Data conforme calendário oficial FPM 2027; sujeita a confirmação.':''),criadoEm:new Date().toISOString()});
+        obs:c.obs||'',treinoData:c.treinoData||'',treinoFim:c.treinoFim||'',treinoLocal:c.treinoLocal||'',desloc:c.desloc||[],descricao:c.info?'Prova internacional — apenas informativo (calendário oficial FPM 2027). Inscrições através da FPM.':(fed?'Data conforme calendário oficial FPM 2027; sujeita a confirmação.':''),criadoEm:new Date().toISOString()});
     }
     toast(sel.length+' torneios importados ✅');
     closeModal('modal-impcal');
@@ -6504,6 +6599,10 @@ window.gravarTorneio = async function() {
     descricao: document.getElementById('t-desc').value.trim(),
     obs:       document.getElementById('t-obs').value.trim(),
     info:      document.getElementById('t-info').checked,
+    treinoData:  document.getElementById('t-treino-data').value,
+    treinoFim:   document.getElementById('t-treino-fim').value,
+    treinoLocal: document.getElementById('t-treino-local').value.trim(),
+    desloc:      document.getElementById('t-desloc').value.split('\n').map(x=>x.trim()).filter(Boolean),
     criadoEm:  new Date().toISOString()
   };
   try {
@@ -6555,6 +6654,7 @@ window.verInscritos = function(key) {
             <div style="flex:1;min-width:160px">
               <div style="font-weight:700;font-size:14px">${i.socioNome||'—'}</div>
               <div style="font-size:12px;color:var(--text2)">Nº ${i.socioNum||'—'} · ${i.categoria||'—'}</div>
+              ${inscExtrasResumo(i) ? `<div style="font-size:12px;font-weight:800;color:var(--blue);margin-top:3px">${_esc(inscExtrasResumo(i))}</div>` : ''}
               ${i.obs ? `<div style="font-size:11px;color:var(--text2);margin-top:2px">${i.obs}</div>` : ''}
               ${i.estado==='cancelamento' ? `<div style="font-size:12px;color:var(--accent);margin-top:4px">Motivo: ${_esc(i.motivoCancelamento||'—')}</div>` : ''}
               <div style="font-size:11px;color:var(--text2);margin-top:2px">Inscrito em ${i.criadoEm ? new Date(i.criadoEm).toLocaleDateString('pt-PT') : '—'}</div>
@@ -6611,6 +6711,7 @@ window.abrirInscricaoAdmin = function(torneioKey) {
             <option value="pendente">⏳ Pendente (aguarda confirmação)</option>
           </select>
         </div>
+        <div id="admin-insc-extras">${inscExtrasHtml(t,'admin-insc')}</div>
         <div><label style="font-size:11px;color:var(--text2);display:block;margin-bottom:4px">Observações</label>
           <input id="admin-insc-obs" type="text" placeholder="Opcional" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border2);background:var(--input);color:var(--text);font-size:13px;box-sizing:border-box">
         </div>
@@ -6637,7 +6738,8 @@ window.submeterInscricaoAdmin = async function() {
       categoria: s?.categoria || '',
       obs: obs || 'Inscrição efetuada pelo administrador',
       estado, inscricaoManual: true,
-      criadoEm: new Date().toISOString()
+      criadoEm: new Date().toISOString(),
+      ...inscExtrasLer(t,'admin-insc')
     });
     toast(`${s?.nome} inscrito ✅`);
     verInscritos(torneioKey);
@@ -6684,9 +6786,12 @@ window.apagarInscricao = async function(key) {
 
 // ── ADMIN: render lista de torneios ──────────────
 window.renderTorneiosAdmin = function() {
-  const lista = Object.entries(torneios).sort((a,b) => (b[1].data||'').localeCompare(a[1].data||''));
-  const totalInsc = Object.values(inscricoes).length;
-  const pendentes = Object.values(inscricoes).filter(i => i.estado === 'pendente' || i.estado === 'cancelamento').length;
+  const lista = Object.entries(torneios).filter(([,t]) => tornAnoOk(t,'adm')).sort((a,b) => (b[1].data||'').localeCompare(a[1].data||''));
+  const _ks = new Set(lista.map(([k])=>k));
+  const _insA = Object.values(inscricoes).filter(i => _ks.has(i.torneioKey));
+  const totalInsc = _insA.length;
+  const pendentes = _insA.filter(i => i.estado === 'pendente' || i.estado === 'cancelamento').length;
+  const _selA = document.getElementById('torn-ano-adm'); if (_selA) _selA.innerHTML = tornAnoSelectHtml('adm');
   const abertos   = lista.filter(([,t]) => torneioEstadoEf(t) === 'aberto').length;
 
   const el = id => document.getElementById(id);
@@ -6698,7 +6803,7 @@ window.renderTorneiosAdmin = function() {
   const cont = document.getElementById('torn-lista-admin');
   if (!cont) return;
   if (!lista.length) {
-    cont.innerHTML = '<div class="empty"><div class="icon">🏆</div><p>Nenhum torneio criado</p></div>';
+    cont.innerHTML = '<div class="empty"><div class="icon">🏆</div><p>'+(tornAnoEf('adm')!=='todos'?'Ainda sem provas em '+tornAnoEf('adm')+'. Usa “📥 Importar calendário 2027” ou cria uma prova nova.':'Nenhum torneio criado')+'</p></div>';
     return;
   }
 
@@ -6732,6 +6837,7 @@ window.renderTorneiosAdmin = function() {
               ${t.vagas ? `<span>👥 Vagas: ${t.vagas}</span>` : '<span>👥 Vagas ilimitadas</span>'}
             </div>
             ${t.obs ? `<div style="margin-top:8px;padding:8px 10px;border-left:4px solid var(--accent);background:rgba(127,127,127,.12);border-radius:6px;font-size:13px;font-weight:700;line-height:1.5;white-space:pre-line">📌 ${t.obs}</div>` : ''}
+            ${treinoDeslocInfoHtml(t)}
             ${t.descricao ? `<div style="font-size:12px;color:var(--text2);margin-top:8px;line-height:1.5">${t.descricao}</div>` : ''}
           </div>
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;min-width:120px">
@@ -6790,14 +6896,15 @@ window.renderTorneisosSocio = function() {
   const minhasInsc = Object.entries(inscricoes).filter(([,i]) => i.socioKey === currentSocioKey);
   const torneiosInscritos = new Set(minhasInsc.map(([,i]) => i.torneioKey));
 
-  let lista = Object.entries(torneios).sort((a,b) => (a[1].data||'').localeCompare(b[1].data||''));
+  let lista = Object.entries(torneios).filter(([,t]) => tornAnoOk(t,'soc')).sort((a,b) => (a[1].data||'').localeCompare(b[1].data||''));
+  const _selS = document.getElementById('torn-ano-soc'); if (_selS) _selS.innerHTML = tornAnoSelectHtml('soc');
   // Torneios já terminados deixam de aparecer ao sócio (exceto se ele estava inscrito)
-  if (filtro !== 'inscrito') lista = lista.filter(([key,t]) => torneioEstadoEf(t) !== 'terminado');
+  if (filtro !== 'inscrito' && tornAnoEf('soc') === tornAnoDefault()) lista = lista.filter(([key,t]) => torneioEstadoEf(t) !== 'terminado');
   if (filtro === 'aberto')   lista = lista.filter(([,t]) => torneioEstadoEf(t) === 'aberto');
   if (filtro === 'inscrito') lista = lista.filter(([key]) => torneiosInscritos.has(key));
 
   if (!lista.length) {
-    cont.innerHTML = '<div style="text-align:center;padding:32px;color:var(--text2);font-size:13px">Nenhum torneio encontrado.</div>';
+    cont.innerHTML = '<div style="text-align:center;padding:32px;color:var(--text2);font-size:13px">'+(tornAnoEf('soc')===tornAnoDefault()&&!lista.length&&filtro==='todos'?'Ainda sem provas publicadas para '+tornAnoEf('soc')+'. Em breve!':'Nenhum torneio encontrado.')+'</div>';
     return;
   }
 
@@ -6824,6 +6931,7 @@ window.renderTorneisosSocio = function() {
               ${t.prazo ? `<span style="${prazoPass?'color:var(--red)':''}">⏰ Prazo: ${t.prazo}</span>` : ''}
             </div>
             ${t.obs ? `<div style="margin-top:8px;padding:8px 10px;border-left:4px solid var(--accent);background:rgba(127,127,127,.12);border-radius:6px;font-size:13px;font-weight:700;line-height:1.5;white-space:pre-line">📌 ${t.obs}</div>` : ''}
+            ${treinoDeslocInfoHtml(t)}
             ${t.descricao ? `<div style="font-size:12px;color:var(--text2);line-height:1.5">${t.descricao}</div>` : ''}
             ${t.vagas > 0 ? `<div style="font-size:11px;color:var(--text2);margin-top:4px">👥 ${vagasOcup}/${t.vagas} vagas preenchidas</div>` : ''}
           </div>
@@ -6871,6 +6979,7 @@ window.abrirInscricao = function(torneioKey) {
   `;
   document.getElementById('insc-categoria').value = currentSocioData?.categoria || '';
   document.getElementById('insc-obs').value = '';
+  document.getElementById('insc-extras').innerHTML = inscExtrasHtml(t,'insc');
   openModal('modal-inscricao');
 };
 
@@ -6888,6 +6997,7 @@ window.submeterInscricao = async function() {
     estado:      'pendente',
     criadoEm:    new Date().toISOString()
   };
+  Object.assign(dados, inscExtrasLer(torneios[inscricaoTorneioKey],'insc'));
   try {
     await push(ref(db, '/portal/inscricoes'), dados);
     toast('Inscrição submetida ✅ — aguarda confirmação do admin');
@@ -7033,20 +7143,20 @@ function acertosParaLinhas(filtroAno) {
 }
 
 function torneiosParaLinhas() {
-  const linhas = [['Nome','Tipo','Local','Data','Prazo Inscrição','Vagas','Estado','Descrição','Observações','Informativo']];
+  const linhas = [['Nome','Tipo','Local','Data','Prazo Inscrição','Vagas','Estado','Descrição','Observações','Informativo','Treino oficial','Opções de deslocação']];
   Object.values(torneios||{}).sort((a,b)=>(a.data||'').localeCompare(b.data||'')).forEach(t=>{
-    linhas.push([t.nome||'',t.tipo||'',t.local||'',t.data||'',t.prazo||'',t.vagas||0,t.estado||'',t.descricao||'',t.obs||'',t.info?'Sim':'']);
+    linhas.push([t.nome||'',t.tipo||'',t.local||'',t.data||'',t.prazo||'',t.vagas||0,t.estado||'',t.descricao||'',t.obs||'',t.info?'Sim':'',treinoTxt(t),deslocLista(t).join(' | ')]);
   });
   return linhas;
 }
 
 function inscricoesParaLinhas() {
   return [
-    ['Torneio','Sócio','Nº Sócio','Categoria','Estado','Data Inscrição','Observações'],
+    ['Torneio','Sócio','Nº Sócio','Categoria','Estado','Data Inscrição','Observações','Treino oficial','Deslocação'],
     ...Object.values(inscricoes||{})
       .sort((a,b)=>(a.torneioNome||'').localeCompare(b.torneioNome||''))
       .map(i=>[i.torneioNome||'',i.socioNome||'',i.socioNum||'',i.categoria||'',
-               i.estado||'',i.criadoEm?new Date(i.criadoEm).toLocaleDateString('pt-PT'):'',i.obs||''])
+               i.estado||'',i.criadoEm?new Date(i.criadoEm).toLocaleDateString('pt-PT'):'',i.obs||'',i.treino?'Sim':'',Array.isArray(i.desloc)?i.desloc.map(x=>(x.ordem?x.ordem+'º ':'')+x.op).join(' | '):''])
   ];
 }
 
@@ -9589,6 +9699,12 @@ window.imprimirListaInscritos = async function() {
       const dtInsc = i.criadoEm ? new Date(i.criadoEm).toLocaleDateString('pt-PT') : '—';
       doc.text(dtInsc, W - 20, y + 1, { align: 'right' });
 
+      const _ex = (inscExtrasResumo(i)||'').replace(/🏋️|🚗/g,'').replace(/\s+\|\s+/g,'  |  ');
+      if (_ex) {
+        doc.setFontSize(7.5); doc.setTextColor(110,160,240); doc.setFont('helvetica','bold');
+        doc.text(_ex.replace(/[^\x20-\x7EÀ-ÿ]/g,'').substring(0,120), 35, y + 5);
+        y += 4;
+      }
       y += 9;
     });
   }
