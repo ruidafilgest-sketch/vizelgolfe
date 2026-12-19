@@ -6749,6 +6749,13 @@ window.submeterInscricaoAdmin = async function() {
 };
 
 window.alterarEstadoInscricao = async function(key, estado) {
+  if (estado === 'confirmado') {
+    const _i = inscricoes[key], _t = _i && torneios[_i.torneioKey];
+    if (_t && _t.vagas > 0) {
+      const _n = Object.entries(inscricoes).filter(([k,x]) => x.torneioKey===_i.torneioKey && x.estado==='confirmado' && k!==key).length;
+      if (_n >= _t.vagas && !confirm('Este torneio tem ' + _t.vagas + ' vagas e já estão todas confirmadas.\n\nConfirmar mesmo assim (fica acima do limite)?')) return;
+    }
+  }
   try {
     await update(ref(db, `/portal/inscricoes/${key}`), { estado, atualizadoEm: new Date().toISOString() });
     toast(estado === 'confirmado' ? 'Inscrição confirmada ✅' : estado === 'rejeitado' ? 'Inscrição rejeitada' : 'Estado reposto');
@@ -7022,6 +7029,12 @@ window.submeterInscricao = async function() {
   if (_inscAEnviar) return;                       // duplo clique / ligação lenta
   if (inscExistente(inscricaoTorneioKey, currentSocioKey)) {
     toast('Já estás inscrito neste torneio ✅', 'error'); closeModal('modal-inscricao'); return;
+  }
+  { // revalida no momento de enviar (o modal pode ter ficado aberto)
+    const _t = torneios[inscricaoTorneioKey]; const _hoje = new Date().toLocaleDateString('sv-SE');
+    if (torneioEstadoEf(_t) !== 'aberto') { toast('Este torneio já não aceita inscrições', 'error'); closeModal('modal-inscricao'); return; }
+    if (_t.prazo && _t.prazo < _hoje) { toast('O prazo de inscrição terminou', 'error'); closeModal('modal-inscricao'); return; }
+    if (_t.vagas > 0 && Object.values(inscricoes).filter(i => i.torneioKey===inscricaoTorneioKey && i.estado==='confirmado').length >= _t.vagas) { toast('Sem vagas disponíveis', 'error'); closeModal('modal-inscricao'); return; }
   }
   _inscAEnviar = true;
   const _btn = document.getElementById('btn-submeter-insc'); if (_btn) { _btn.disabled = true; _btn.textContent = 'A enviar…'; }
