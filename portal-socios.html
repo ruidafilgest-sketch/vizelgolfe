@@ -2396,7 +2396,7 @@ input,select,textarea{color:#f2f6ff}
     </div>
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeModal('modal-inscricao')">Cancelar</button>
-      <button class="btn btn-accent" onclick="submeterInscricao()">🏆 Confirmar Inscrição</button>
+      <button class="btn btn-accent" id="btn-submeter-insc" onclick="submeterInscricao()">🏆 Confirmar Inscrição</button>
     </div>
   </div>
 </div>
@@ -6532,14 +6532,14 @@ const CAL2027 = [
   {nome:'2ª Jornada CNI — Lamego',tipo:'Nacional',local:'Lamego',data:'2027-04-17',datafim:'2027-04-18',obs:'Grupo A (Homens, Senhoras e Juniores): Feltgolfe\nGrupo B (Seniores M/F e Veteranos Homens): Minigolfe',treinoData:'2027-04-10',treinoFim:'2027-04-11',treinoLocal:'Lamego',desloc:['Quinta-feira, 15/04 — véspera','Sexta-feira, 16/04 — de manhã','Sexta-feira, 16/04 — ao final do dia','Sábado, 17/04 — de manhã (dia da prova)']},
   {nome:'Campeonato de Vizela 2027 — 4ª Jornada',tipo:'Vizelgolfe',local:'Vizela',data:'2027-05-01',datafim:'',obs:'Minigolfe · Petergolfe'},
   {nome:'Torneio Clube Minigolfe Costa Nova (CMCN)',tipo:'Clube',local:'Costa Nova · Aveiro',data:'2027-05-08',datafim:'2027-05-09',obs:''},
-  {nome:'CNC — Campeonato Nacional de Clubes',tipo:'Nacional',local:'Portel',data:'2027-05-22',datafim:'2027-05-23',obs:'Homens: Feltgolfe\nOutros: Miniaturgolfe',treinoData:'2027-05-15',treinoFim:'2027-05-16',treinoLocal:'Portel',desloc:['Quinta-feira, 20/05 — véspera','Sexta-feira, 21/05 — de manhã','Sexta-feira, 21/05 — ao final do dia','Sábado, 22/05 — de manhã (dia da prova)']},
+  {nome:'CNC — Campeonato Nacional de Clubes',tipo:'Nacional',local:'Portel',data:'2027-05-22',datafim:'2027-05-23',obs:'Homens: Feltgolfe\nOutros: Miniaturgolfe',desloc:['Quinta-feira, 20/05 — véspera','Sexta-feira, 21/05 — de manhã','Sexta-feira, 21/05 — ao final do dia']},
   {nome:'Torneio Minigolfe Clube de Portugal (MCP)',tipo:'Clube',local:'Oeiras - Lisboa',data:'2027-06-05',datafim:'2027-06-06',obs:''},
   {nome:'3ª Jornada CNI — Vizela',tipo:'Nacional',local:'Vizela',data:'2027-06-19',datafim:'2027-06-20',obs:'Grupo A (Homens, Senhoras e Juniores): Minigolfe\nGrupo B (Seniores M/F e Veteranos Homens): Petergolfe'},
   {nome:'Torneio Clube Minigolfe do Porto (CMP)',tipo:'Clube',local:'Porto',data:'2027-06-26',datafim:'2027-06-27',obs:''},
   {nome:'Torneio Solidário Vizelgolfe',tipo:'Vizelgolfe',local:'Vizela',data:'2027-07-03',datafim:'',obs:''},
   {nome:'Torneio Necessidades Futebol Clube (NFC)',tipo:'Clube',local:'Barqueiros · Barcelos',data:'2027-07-17',datafim:'2027-07-18',obs:''},
   {nome:'Torneio Amigos Vizelgolfe',tipo:'Vizelgolfe',local:'Vizela',data:'2027-07-24',datafim:'',obs:''},
-  {nome:'Torneio Necessidades Futebol Clube (NFC)',tipo:'Clube',local:'Barqueiros · Barcelos',data:'2027-08-07',datafim:'2027-08-08',obs:''},
+  {nome:'Torneio Solidário - Necessidades Futebol Clube (NFC)',tipo:'Clube',local:'Barqueiros · Barcelos',data:'2027-08-07',datafim:'2027-08-08',obs:''},
   {nome:'Torneio Minigolfe Clube de Lamego (MCL)',tipo:'Clube',local:'Lamego',data:'2027-09-04',datafim:'2027-09-05',obs:''},
   {nome:'Torneio da Vizelgolfe',tipo:'Vizelgolfe',local:'Vizela',data:'2027-09-18',datafim:'2027-09-19',obs:''},
   {nome:'Torneio da ADA Portel',tipo:'Clube',local:'Portel',data:'2027-10-02',datafim:'2027-10-03',obs:''},
@@ -6639,6 +6639,7 @@ window.verInscritos = function(key) {
   // Botão inscrever sócio manualmente
   const btnInscAdmin = `<div style="margin-bottom:14px">
     <button class="btn btn-accent" onclick="abrirInscricaoAdmin('${key}')" style="font-size:12px;padding:8px 14px">➕ Inscrever Sócio Manualmente</button>
+    ${duplicadosTorneio(key).length ? `<button class="btn btn-danger" onclick="removerDuplicadosTorneio('${key}')" style="font-size:12px;padding:8px 14px;margin-left:8px">🧹 Remover ${duplicadosTorneio(key).length} repetida(s)</button>` : ''}
   </div>`;
 
   if (!inscTorneio.length) {
@@ -6731,6 +6732,7 @@ window.submeterInscricaoAdmin = async function() {
   const s = socios[socioKey];
   const t = torneios[torneioKey];
   if (!socioKey || !torneioKey) return;
+  if (inscExistente(torneioKey, socioKey)) { toast((s?.nome||'Sócio') + ' já está inscrito neste torneio', 'error'); return; }
   try {
     await push(ref(db, '/portal/inscricoes'), {
       torneioKey, torneioNome: t?.nome || '',
@@ -6779,9 +6781,37 @@ window.aceitarCancelamento = async function(key) {
 window.apagarInscricao = async function(key) {
   if (!confirm('Remover esta inscrição?')) return;
   const insc = inscricoes[key];
-  await remove(ref(db, `/portal/inscricoes/${key}`));
-  toast('Inscrição removida');
+  try {
+    await remove(ref(db, `/portal/inscricoes/${key}`));
+    toast('Inscrição removida');
+  } catch(e) { alert('Não foi possível remover a inscrição.\n\nMotivo: ' + (e && e.message || e) + '\n\nSe disser "permission denied", são as regras do Firebase (Realtime Database).'); return; }
   if (insc) verInscritos(insc.torneioKey);
+};
+// Remove inscrições repetidas do mesmo sócio no mesmo torneio (mantém a melhor: confirmada > pede cancelamento > pendente > rejeitada; depois a mais antiga)
+window.duplicadosTorneio = function(key){
+  const rank = {confirmado:0, cancelamento:1, pendente:2, rejeitado:3};
+  const grupos = {};
+  Object.entries(inscricoes).filter(([,i]) => i.torneioKey===key).forEach(([ik,i]) => {
+    const g = i.socioKey || ('n:'+(i.socioNum||i.socioNome||ik)); (grupos[g] = grupos[g] || []).push([ik,i]);
+  });
+  const apagar = [];
+  Object.values(grupos).forEach(arr => {
+    if (arr.length < 2) return;
+    arr.sort((a,b) => (rank[a[1].estado] ?? 9) - (rank[b[1].estado] ?? 9) || (a[1].criadoEm||'').localeCompare(b[1].criadoEm||''));
+    arr.slice(1).forEach(x => apagar.push(x));
+  });
+  return apagar;
+};
+window.removerDuplicadosTorneio = async function(key){
+  const dup = duplicadosTorneio(key);
+  if (!dup.length) { toast('Sem inscrições repetidas'); return; }
+  const nomes = [...new Set(dup.map(([,i]) => i.socioNome||'—'))].join(', ');
+  if (!confirm('Remover ' + dup.length + ' inscrição(ões) repetida(s) de: ' + nomes + '?\n\nFica 1 inscrição por sócio (a confirmada ou a mais antiga).')) return;
+  try {
+    for (const [ik] of dup) await remove(ref(db, `/portal/inscricoes/${ik}`));
+    toast('Repetidas removidas ✅ (' + dup.length + ')');
+  } catch(e) { alert('Não foi possível remover: ' + (e && e.message || e)); return; }
+  verInscritos(key);
 };
 
 // ── ADMIN: render lista de torneios ──────────────
@@ -6983,8 +7013,18 @@ window.abrirInscricao = function(torneioKey) {
   openModal('modal-inscricao');
 };
 
+let _inscAEnviar = false;
+window.inscExistente = function(torneioKey, socioKey){
+  return Object.entries(inscricoes).find(([,i]) => i.torneioKey===torneioKey && i.socioKey===socioKey && i.estado!=='rejeitado');
+};
 window.submeterInscricao = async function() {
   if (!inscricaoTorneioKey || !currentSocioKey) return;
+  if (_inscAEnviar) return;                       // duplo clique / ligação lenta
+  if (inscExistente(inscricaoTorneioKey, currentSocioKey)) {
+    toast('Já estás inscrito neste torneio ✅', 'error'); closeModal('modal-inscricao'); return;
+  }
+  _inscAEnviar = true;
+  const _btn = document.getElementById('btn-submeter-insc'); if (_btn) { _btn.disabled = true; _btn.textContent = 'A enviar…'; }
   const s = currentSocioData;
   const dados = {
     torneioKey:  inscricaoTorneioKey,
@@ -7003,6 +7043,7 @@ window.submeterInscricao = async function() {
     toast('Inscrição submetida ✅ — aguarda confirmação do admin');
     closeModal('modal-inscricao');
   } catch(e) { toast('Erro: ' + e.message, 'error'); }
+  finally { _inscAEnviar = false; if (_btn) { _btn.disabled = false; _btn.textContent = '🏆 Confirmar Inscrição'; } }
 };
 
 window.cancelarInscricaoSocio = async function(key) {
