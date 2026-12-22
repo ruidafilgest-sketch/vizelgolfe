@@ -198,7 +198,7 @@ async function carregarDados(){
   if(!FS||Date.now()-ultimoDados<60000)return;ultimoDados=Date.now();
   try{const s=await FS.getDoc(FS.doc(fsDb,'sis','dados'));const dd=s.exists()?s.data():{};const m={};
     (dd.atletas||[]).forEach(a=>{m[String(a.id)]=a});D.atletas=m;
-    D.provas=(dd.provas||[]).map(p=>({nome:p.nome,tipo:p.tipo,estado:p.estado,data:p.data,jornadas:p.jornadas,resultados:p.resultados,jornadaEspecial:p.jornadaEspecial}))}catch(e){}}
+    D.provas=(dd.provas||[]).map(p=>({nome:p.nome,tipo:p.tipo,regime:p.regime,estado:p.estado,data:p.data,jornadas:p.jornadas,resultados:p.resultados,jornadaEspecial:p.jornadaEspecial}))}catch(e){}}
 function garantir(ver,id){
   if(!FS)return;
   if(!subs.fotosIni){subs.fotosIni=true;escutarDoc('fotos','fotos',d=>{D.fotos=(d&&d.p)||{};D.fotosK=(d&&d.k)||{}})}
@@ -216,9 +216,9 @@ function garantir(ver,id){
 /* ---------- provas do consola (Campeonato e torneios do clube) ---------- */
 function provasDoRanking(rk){const m=new Map();
   Object.values(rk||{}).forEach(r=>(r.participacoes||[]).forEach(p=>{
-    if(!m.has(p.prova))m.set(p.prova,{nome:p.prova,tipo:p.tipo,jornadas:new Set(),ult:''});
-    const e=m.get(p.prova);e.jornadas.add(Number(p.jornada));if((p.data||'')>e.ult)e.ult=p.data||''}));
-  return[...m.values()].map(e=>({nome:e.nome,tipo:e.tipo,jornadas:[...e.jornadas].sort((a,b)=>a-b),ult:e.ult}))}
+    if(!m.has(p.prova))m.set(p.prova,{nome:p.prova,tipo:p.tipo,jornadas:new Set(),ult:'',reg:''});
+    const e=m.get(p.prova);if(p.reg)e.reg=p.reg;e.jornadas.add(Number(p.jornada));if((p.data||'')>e.ult)e.ult=p.data||''}));
+  return[...m.values()].map(e=>({nome:e.nome,tipo:e.tipo,reg:e.reg,jornadas:[...e.jornadas].sort((a,b)=>a-b),ult:e.ult}))}
 /* ---------- Época em vigor (o ano anterior fica em «arquivo», à escolha) ---------- */
 const PUSH64='-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
 const anoDeId=id=>{id=String(id||'');if(id.length<8)return 0;let t=0;for(const c of id.slice(0,8)){const k=PUSH64.indexOf(c);if(k<0)return 0;t=t*64+k}return t?new Date(t).getFullYear():0};
@@ -250,9 +250,9 @@ const ORD_EST={ativo:0,concluido:1,'':1,agendado:2};
 const EST_ROT={ativo:'🟢',concluido:'✅',agendado:'📅'};
 function listaProvas(todas){
   const map=new Map();
-  (D.provas||[]).forEach(p=>map.set(p.nome,{nome:p.nome,tipo:p.tipo||'torneio',estado:p.estado||'',data:p.data||'',njor:Math.max(Number(p.jornadas)||1,1)}));
+  (D.provas||[]).forEach(p=>map.set(p.nome,{nome:p.nome,tipo:p.tipo||'torneio',estado:p.estado||'',data:p.data||'',regime:p.regime||'',njor:Math.max(Number(p.jornadas)||1,1)}));
   provasDoRanking(D.rank).forEach(r=>{const m=map.get(r.nome),mx=Math.max(...r.jornadas,1);
-    if(m)m.njor=Math.max(m.njor,mx);else map.set(r.nome,{nome:r.nome,tipo:r.tipo||'torneio',estado:'',data:r.ult,njor:mx})});
+    if(m){m.njor=Math.max(m.njor,mx);if(!m.regime&&r.reg)m.regime=r.reg}else map.set(r.nome,{nome:r.nome,tipo:r.tipo||'torneio',estado:'',data:r.ult,regime:r.reg||'',njor:mx})});
   return[...map.values()].filter(p=>todas||projetor()||provaNaEpoca(p)).sort((a,b)=>{const ea=ORD_EST[a.estado]??1,eb=ORD_EST[b.estado]??1;if(ea!==eb)return ea-eb;
     return ea===2?(a.data||'9').localeCompare(b.data||'9'):(b.data||'').localeCompare(a.data||'')})}
 const ehCampeonato=p=>p.tipo==='campeonato';
@@ -283,7 +283,7 @@ function viewAnual(){
   if(!D.rank)return{msg:D.erro.rank?'Não foi possível ler o Campeonato ('+esc(D.erro.rank)+').':'Ainda sem classificações do Campeonato.'};
   if(!seguir&&D.rankEpoca&&String(D.rankEpoca)!==String(epocaVer()))return{sub:'Campeonato de Vizela · Ranking anual '+epocaVer(),msg:avisoEpoca('vazia')};
   const sub='Campeonato de Vizela · Ranking anual';
-  const lista=entradasRank().map(r=>({...r,pts:Number(r.totalPontos)||0,tac:soma(r.participacoes||[],'total'),n:(r.participacoes||[]).length})).filter(r=>r.n>0);
+  const lista=entradasRank().map(r=>{const ps=(r.participacoes||[]).filter(p=>p.reg!=='tacadas');return{...r,pts:Number(r.totalPontos)||0,tac:soma(ps,'total'),n:ps.length}}).filter(r=>r.n>0);
   lista.sort((a,b)=>b.pts-a.pts||a.tac-b.tac||a.nome.localeCompare(b.nome,'pt'));
   if(!lista.length)return{sub,msg:avisoEpoca('vazia')};
   const cab=th('#','c')+th('Atleta')+th('Jornadas','c')+th('Pontos','r');
@@ -299,7 +299,17 @@ function viewProva(nome,vista){
   const camp=ehCampeonato(prova)&&prova.njor>1;
   const aviso=prova.estado==='agendado'?'📅 Agendado'+(prova.data?' para '+fmtData(prova.data):'')+'. ':'';
   let sub,cab,fn,lista;
-  if(camp&&(!vista||vista==='geral')){
+  const panc=prova.regime==='tacadas';
+  if(camp&&panc&&(!vista||vista==='geral')){
+    sub=prova.nome+' · Classificação geral';
+    const js=Array.from({length:prova.njor},(_,i)=>i+1);
+    lista=entradasRank().map(r=>{const ps=(r.participacoes||[]).filter(p=>p.prova===prova.nome);return{...r,ps,tac:soma(ps,'total'),n:ps.length}}).filter(r=>r.n>0);
+    lista.sort((a,b)=>b.n-a.n||a.tac-b.tac||a.nome.localeCompare(b.nome,'pt'));
+    {const st={};lista.forEach((r,i)=>{const c=r.categoria||'';const g=st[c]??={k:0,prev:null,pos:0};g.k++;if(!g.prev||g.prev.n!==r.n||g.prev.tac!==r.tac)g.pos=g.k;r.pos=g.pos;g.prev=r})}
+    cab=th('#','c')+th('Atleta')+js.map(j=>th('J'+j,'c')).join('')+th('Tacadas','r');
+    fn=(r,i)=>'<tr class="'+(r.pos<=3?'p'+r.pos:'')+'"><td class="pos">'+r.pos+'</td><td>'+linhaNome(D.atletas[r.id]?.clube,r.nome)+'</td>'+
+      js.map(j=>{const p=r.ps.find(x=>Number(x.jornada)===j);return'<td class="c">'+(p?p.total:'–')+'</td>'}).join('')+'<td class="tot">'+r.tac+'</td></tr>';
+  }else if(camp&&(!vista||vista==='geral')){
     sub=prova.nome+' · Classificação geral';
     const js=Array.from({length:prova.njor},(_,i)=>i+1);
     lista=entradasRank().map(r=>{const ps=(r.participacoes||[]).filter(p=>p.prova===prova.nome);
@@ -323,7 +333,7 @@ function viewProva(nome,vista){
     lista.sort((a,b)=>((a.p.pos??1e9)-(b.p.pos??1e9))||(a.p.total-b.p.total)||a.nome.localeCompare(b.nome,'pt'));
     const comRaw=lista.some(r=>r.raw);
     const colV=p4?['pV1','pV2','pV3','pV4']:['mV1','mV2','pV1','pV2'],lblV=p4?['P1','P2','P3','P4']:['M1','M2','P1','P2'];
-    cab=th('#','c')+th('Atleta')+(comRaw?lblV.map(l=>th(l,'c')).join(''):'')+th(comRaw?'Total':'Tacadas',comRaw?'r':'c')+(camp?th('Pontos','r'):'');
+    cab=th('#','c')+th('Atleta')+(comRaw?lblV.map(l=>th(l,'c')).join(''):'')+th(comRaw?'Total':'Tacadas',comRaw?'r':'c')+(camp&&!panc?th('Pontos','r'):'');
     fn=(r,i)=>{
       let cel='';
       if(comRaw){const cs=colV.map((c,k)=>voltaCell(r.raw?.[c],(p4||k>=2)?corVoltaPeter:corVoltaMini)).join('');
@@ -331,12 +341,13 @@ function viewProva(nome,vista){
         const tc=mapNac[corTotal(r.p.total,nV,'peter')]||'';
         cel=cs+'<td class="r"><span class="chip '+tc+'">'+(r.p.ajuste?'–':r.p.total)+'</span></td>'}
       else cel='<td class="'+(camp?'c':'tot')+'">'+(r.p.ajuste?'–':r.p.total)+'</td>';
-      return'<tr class="'+posCls(i).trim()+'"><td class="pos">'+(r.p.pos??i+1)+'</td><td>'+linhaNome(D.atletas[r.id]?.clube,r.nome)+'</td>'+cel+(camp?'<td class="tot">'+r.p.pontos+'</td>':'')+'</tr>'};
+      return'<tr class="'+posCls(i).trim()+'"><td class="pos">'+(r.p.pos??i+1)+'</td><td>'+linhaNome(D.atletas[r.id]?.clube,r.nome)+'</td>'+cel+(camp&&!panc?'<td class="tot">'+r.p.pontos+'</td>':'')+'</tr>'};
   }
   if(!lista.length)return{sub,msg:aviso+'Ainda sem resultados.'};
   return{sub,slides:slidesDe(lista,cab,fn),info:infoRank()};
 }
-const viewCamp=()=>SEL.prova==='__anual__'?viewAnual():viewProva(SEL.prova,SEL.vista);
+const anualOk=()=>!listaProvas().some(p=>ehCampeonato(p)&&p.regime==='tacadas')||entradasRank().some(r=>(r.participacoes||[]).some(p=>p.reg!=='tacadas'));
+const viewCamp=()=>{if(SEL.prova==='__anual__'){if(anualOk())return viewAnual();const c=listaProvas().find(ehCampeonato);if(c)return viewProva(c.nome,'geral')}return SEL.prova==='__anual__'?viewAnual():viewProva(SEL.prova,SEL.vista)};
 
 /* ---------- Nacional (prova atual em «bangolfe», anteriores em «historico») ---------- */
 const anoNac=h=>parseInt(h&&h.ano)||anoDe(h&&h.atualizadoEm);
@@ -479,8 +490,9 @@ function construirMenu(){
   if(sepOn('torn')&&(pubEpoca().length||torneios.length||emTorneios))tabs.push(['torneios','Torneios',emTorneios]);
   if(CTRL.tacaPublica||SEL.ver==='taca')tabs.push(['taca','Taça',SEL.ver==='taca']);
   let h='<div class="tabs">'+tabs.map(([k,n,on])=>'<button class="tab'+((on&&!seguir)?' on':'')+'" data-v="'+k+'">'+n+'</button>').join('')+(P.get('projetor')==='1'?'<button class="tab'+(seguir?' on':'')+'" id="bSeguir" title="Mostra o que está no ecrã do projetor">📺 Projetor</button>':'')+'</div>';
+  if(SEL.ver==='camp'&&SEL.prova==='__anual__'&&!anualOk()){const c0=campProvas[0];if(c0){SEL.prova=c0.nome;SEL.vista='geral'}}
   if(SEL.ver==='camp'){
-    h+='<select id="selP"><option value="__anual__">Ranking anual</option>'+campProvas.map(p=>'<option value="'+esc(p.nome)+'"'+(p.nome===SEL.prova?' selected':'')+'>'+esc(p.nome)+'</option>').join('')+'</select>';
+    h+='<select id="selP">'+(anualOk()?'<option value="__anual__">Ranking anual</option>':'')+campProvas.map(p=>'<option value="'+esc(p.nome)+'"'+(p.nome===SEL.prova?' selected':'')+'>'+esc(p.nome)+'</option>').join('')+'</select>';
     const p=campProvas.find(x=>x.nome===SEL.prova);
     if(p&&p.njor>1)h+='<select id="selV"><option value="geral">Classificação geral</option>'+Array.from({length:p.njor},(_,i)=>i+1).map(j=>'<option value="'+j+'"'+(String(j)===String(SEL.vista)?' selected':'')+'>Jornada '+j+'</option>').join('')+'</select>'}
   if(SEL.ver==='nacional'){const op=nacOpcoes();

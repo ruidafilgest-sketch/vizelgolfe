@@ -153,6 +153,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent)}
       <button class="btn" onclick="abrirModalNovoTorneio()">+ Novo Torneio</button>
     </div>
     <div id="proximos"></div>
+    <div id="arq-bar"></div>
     <div id="grid-torneios" class="grid-torneios">
       <div class="empty-state">A carregar...</div>
     </div>
@@ -483,13 +484,33 @@ window.criarDoCalendario = function(i){
   if (p.data) document.getElementById('mt-data').value = p.data;
   mtProva = p.nome;
 };
-window.renderListaTorneios = function(){
-  carregarAtletasConsola();
+
+// ─── ÉPOCA (só se mostra a época em curso; as anteriores ficam no arquivo) ───
+let consolaEpocaCfg = 'auto', verArq = false, anoArq = 0;
+const PUSH64T = '-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
+const anoDeT = d => { const y = parseInt(String(d||'').slice(0,4)); return y > 1990 ? y : 0; };
+const anoDeIdT = id => { id = String(id||''); if (id.length < 8) return 0; let t = 0; for (const c of id.slice(0,8)) { const k = PUSH64T.indexOf(c); if (k < 0) return 0; t = t*64 + k; } return t ? new Date(t).getFullYear() : 0; };
+const anoTorneioT = (id, t) => anoDeT(t && t.meta && t.meta.data) || anoDeIdT(id) || anoDeT(t && t.meta && t.meta.criadoEm);
+function epocaVigT(){
+  const e = consolaEpocaCfg; if (e && e !== 'auto' && Number(e)) return Number(e);
+  const hoje = new Date().toLocaleDateString('sv-SE'), ano = Number(hoje.slice(0,4));
+  const metas = [...(consolaProvas||[]), ...Object.values(torneios||{}).map(t => t.meta||{})];
+  const nat = metas.filter(x => /natal/i.test(x.nome||'') && anoDeT(x.data) === ano).map(x => x.data).sort().pop();
+  return nat ? (hoje > nat ? ano+1 : ano) : (hoje.slice(5) >= '12-26' ? ano+1 : ano);
+}
+const epVerT = () => (verArq && anoArq) || epocaVigT();
+window.toggleArqT = function(){ verArq = !verArq; if (verArq) { const v = epocaVigT(), a = [...new Set(Object.entries(torneios||{}).map(([id,t]) => anoTorneioT(id,t)).filter(Boolean))].sort((x,y)=>y-x).find(x => x !== v); anoArq = a || v; } renderListaTorneios(); };
+window.mudarAnoArqT = function(v){ anoArq = Number(v); renderListaTorneios(); };
+window.renderListaTorneios = function(semCarregar){
+  if (!semCarregar) carregarAtletasConsola();
   const grid = document.getElementById('grid-torneios');
-  const entradas = Object.entries(torneios).sort((a,b)=> (b[1].meta?.criadoEm||'').localeCompare(a[1].meta?.criadoEm||''));
+  const vig = epocaVigT(), ep = epVerT();
+  const anos = [...new Set([vig, ...Object.entries(torneios||{}).map(([id,t]) => anoTorneioT(id,t)).filter(Boolean)])].sort((a,b)=>b-a);
+  document.getElementById('arq-bar').innerHTML = `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:rgba(240,160,48,.06)"><b style="font-size:15px">Época ${ep}${ep!==vig?' <span style="font-weight:500;opacity:.75">· '+(ep<vig?'arquivo':'a preparar')+'</span>':''}</b><span style="margin-left:auto;display:flex;gap:8px;align-items:center">${verArq ? `<select onchange="mudarAnoArqT(this.value)">${anos.map(a=>`<option value="${a}"${a===ep?' selected':''}>${a}${a===vig?' · em curso':a<vig?' · arquivo':''}</option>`).join('')}</select><button class="btn btn-sm" onclick="toggleArqT()">↩ Voltar à época ${vig}</button>` : `<button class="btn btn-sm" onclick="toggleArqT()">📁 Anos anteriores</button>`}</span></div>`;
+  const entradas = Object.entries(torneios).filter(([id,t]) => anoTorneioT(id,t) === ep).sort((a,b)=> (b[1].meta?.criadoEm||'').localeCompare(a[1].meta?.criadoEm||''));
   renderProximos();
   if (!entradas.length){
-    grid.innerHTML = '<div class="empty-state">Ainda não há torneios. Cria o primeiro →</div>';
+    grid.innerHTML = '<div class="empty-state">Ainda não há torneios na época '+ep+'. Cria o primeiro →'+(Object.keys(torneios||{}).length&&!verArq?' <br><small>Os das épocas anteriores estão em 📁 Anos anteriores.</small>':'')+'</div>';
     return;
   }
   grid.innerHTML = entradas.map(([id,t]) => {
@@ -789,8 +810,8 @@ async function carregarAtletasConsola(){
     const s = await fs.getDoc(fs.doc(fs.getFirestore(appEc), 'sis', 'dados'));
     rosterConsola = ((s.exists() ? s.data().atletas : []) || []).filter(a => a && a.nome).map(a => ({ id: a.id, nome: a.nome, clube: CLUBES.includes(a.clube) ? a.clube : 'VZG', categoria: a.categoria || '' }));
     consolaProvas = ((s.exists() ? s.data().provas : []) || []).filter(p => p && p.nome).map(p => ({ nome: p.nome, tipo: p.tipo || 'torneio', estado: p.estado || '', data: p.data || '' }));
-    try { const c = await fs.getDoc(fs.doc(fs.getFirestore(appEc), 'sis', 'tv_controlo')); consolaOcultas = (c.exists() && Array.isArray(c.data().ocultas)) ? c.data().ocultas : []; } catch(e) {}
-    renderRoster(); renderProximos();
+    try { const c = await fs.getDoc(fs.doc(fs.getFirestore(appEc), 'sis', 'tv_controlo')); consolaOcultas = (c.exists() && Array.isArray(c.data().ocultas)) ? c.data().ocultas : []; consolaEpocaCfg = (c.exists() && c.data().epocaPublica) || 'auto'; } catch(e) {}
+    renderRoster(); renderProximos(); try { renderListaTorneios(true); } catch(e) {}
   } catch(e) { console.warn('Atletas da Consola indisponíveis', e); }
 }
 function construirRoster(incluirOcultos){
@@ -1178,7 +1199,7 @@ window.renderListaJogadores = function(){
         const totalInput = `<div style="display:flex;align-items:center;gap:10px">
           <input type="number" min="0" max="200" data-f="${key}|${i}|T" class="volta-total-badge ${cor}" style="width:80px;text-align:center;font-size:16px"
             value="${tv||''}" placeholder="Total" onchange="gravarTotalVolta('${key}',${i},this.value)">
-          <span style="color:var(--text2);font-size:12px">pancadas na volta</span>
+          <span style="color:var(--text2);font-size:12px">tacadas na volta</span>
         </div>`;
         return `<div class="volta-block">
           <div class="volta-block-head">

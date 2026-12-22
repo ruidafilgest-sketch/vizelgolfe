@@ -257,7 +257,7 @@ function rQual(){
   var o=ordenar(),cont={};o.com.forEach(function(p){var t=total(p);cont[t]=(cont[t]||0)+1;});
   function seg(i,tp){return '<button class="'+(S.tipo[i]===tp?'':'sec')+'" data-gt="'+i+'|'+tp+'">'+(tp==='M'?'Mini':'Peter')+'</button>';}
   var h=aviso()+'<div class="card"><h2>2 · Apuramento<small>2 voltas de 18 buracos</small></h2>'
-   +'<p class="ajuda">Cada atleta joga <b>2 voltas</b> (Mini+Mini, Peter+Peter ou Mini+Peter). Escreve o total de pancadas de cada volta (mínimo 18). Se um atleta fizer um tipo diferente do habitual, toca em <b>Mini ⇄ / Peter ⇄</b> por cima do campo. O total soma as duas voltas e a cor segue as regras normais.</p>'
+   +'<p class="ajuda">Cada atleta joga <b>2 voltas</b> (Mini+Mini, Peter+Peter ou Mini+Peter). Escreve o total de tacadas de cada volta (mínimo 18). Se um atleta fizer um tipo diferente do habitual, toca em <b>Mini ⇄ / Peter ⇄</b> por cima do campo. O total soma as duas voltas e a cor segue as regras normais.</p>'
    +'<div class="seg">Por defeito — Volta 1: '+seg(0,'M')+seg(0,'P')+' &nbsp; Volta 2: '+seg(1,'M')+seg(1,'P')+'</div>'
    +'<div class="leg">Mini: 🔵 18–19 · 🟢 20–24 · 🔴 25–29 · ⚫ 30+ &nbsp;|&nbsp; Peter: 🔵 18–24 · 🟢 25–29 · 🔴 30–35 · ⚫ 36+</div>';
   S.players.forEach(function(p){
