@@ -477,7 +477,7 @@ function construirMenu(){
   const tabs=[];if(sepOn('camp'))tabs.push(['camp','Campeonato',SEL.ver==='camp']);if(sepOn('nacional'))tabs.push(['nacional','Nacional',SEL.ver==='nacional']);
   if(sepOn('torn')&&(pubEpoca().length||torneios.length||emTorneios))tabs.push(['torneios','Torneios',emTorneios]);
   if(CTRL.tacaPublica||SEL.ver==='taca')tabs.push(['taca','Taça',SEL.ver==='taca']);
-  let h='<div class="tabs">'+tabs.map(([k,n,on])=>'<button class="tab'+((on&&!seguir)?' on':'')+'" data-v="'+k+'">'+n+'</button>').join('')+'<button class="tab'+(seguir?' on':'')+'" id="bSeguir" title="Mostra o que está no ecrã do projetor">📺 Projetor</button></div>';
+  let h='<div class="tabs">'+tabs.map(([k,n,on])=>'<button class="tab'+((on&&!seguir)?' on':'')+'" data-v="'+k+'">'+n+'</button>').join('')+(P.get('projetor')==='1'?'<button class="tab'+(seguir?' on':'')+'" id="bSeguir" title="Mostra o que está no ecrã do projetor">📺 Projetor</button>':'')+'</div>';
   if(SEL.ver==='camp'){
     h+='<select id="selP"><option value="__anual__">Ranking anual</option>'+campProvas.map(p=>'<option value="'+esc(p.nome)+'"'+(p.nome===SEL.prova?' selected':'')+'>'+esc(p.nome)+'</option>').join('')+'</select>';
     const p=campProvas.find(x=>x.nome===SEL.prova);
@@ -502,7 +502,7 @@ function construirMenu(){
     else if(torneios[0])escolher({ver:'prova',prova:torneios[0].nome,vista:'geral'})});
   m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>escolher({ver:'livre',id:b.dataset.t}));
   m.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>escolher({ver:'prova',prova:b.dataset.p,vista:'geral'}));
-  $('bSeguir').onclick=()=>{seguir=!seguir;if(seguir)userSel=false;SEL.cat='';aplicar()};
+  {const bs=$('bSeguir');if(bs)bs.onclick=()=>{seguir=!seguir;if(seguir)userSel=false;SEL.cat='';aplicar()}};
   const sp=$('selP');if(sp)sp.onchange=()=>escolher({prova:sp.value,vista:'geral'});
   const sv=$('selV');if(sv)sv.onchange=()=>escolher({vista:sv.value});
   const sn=$('selN');if(sn)sn.onchange=()=>escolher({nac:sn.value});
