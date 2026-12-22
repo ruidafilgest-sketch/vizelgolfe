@@ -168,11 +168,11 @@ function corTotal(total,nV,tipo){const n=Number(total);if(isNaN(n)||n<=0||!nV)re
 /* ---------- estado ---------- */
 let FS=null,RT=null,fsDb=null,rtDb=null;
 const D={fotos:{},fotosK:{},rank:null,rankHora:null,atletas:{},provas:[],nac:null,livre:{},erro:{}};
-let CTRL={fonte:'camp',camp:{prova:'__anual__',vista:'geral'},livre:{id:''},nac:{chave:'atual'},categoria:'',publicados:[],ocultas:[],publicoAtivo:true,tacaPublica:false,fotosPublicas:true};
+let CTRL={fonte:'camp',camp:{prova:'__anual__',vista:'geral'},livre:{id:''},nac:{chave:'atual'},categoria:'',publicados:[],ocultas:[],publicoAtivo:true,tacaPublica:false,fotosPublicas:true,epocaPublica:'auto',ocultarSep:[]};
 let SEL={ver:'camp',prova:'__anual__',vista:'geral',id:'',nac:'atual',cat:''};
 let userSel=false,seguir=false;   // seguir: o público só acompanha o projetor se o pedir
 const subs={};
-function marcarCtrl(c){CTRL={fonte:c?.fonte||'camp',camp:{prova:c?.camp?.prova||'__anual__',vista:String(c?.camp?.vista||'geral')},livre:{id:c?.livre?.id||''},nac:{chave:c?.nacional?.chave||'atual'},categoria:c?.categoria||'',publicados:Array.isArray(c?.publicados)?c.publicados:[],ocultas:Array.isArray(c?.ocultas)?c.ocultas:[],publicoAtivo:c?.publicoAtivo!==false,tacaPublica:!!c?.tacaPublica,fotosPublicas:c?.fotosPublicas!==false}}
+function marcarCtrl(c){CTRL={fonte:c?.fonte||'camp',camp:{prova:c?.camp?.prova||'__anual__',vista:String(c?.camp?.vista||'geral')},livre:{id:c?.livre?.id||''},nac:{chave:c?.nacional?.chave||'atual'},categoria:c?.categoria||'',publicados:Array.isArray(c?.publicados)?c.publicados:[],ocultas:Array.isArray(c?.ocultas)?c.ocultas:[],publicoAtivo:c?.publicoAtivo!==false,tacaPublica:!!c?.tacaPublica,fotosPublicas:c?.fotosPublicas!==false,epocaPublica:c?.epocaPublica??'auto',ocultarSep:Array.isArray(c?.ocultarSep)?c.ocultarSep:[]}}
 
 /* ---------- ligações (só leitura) ---------- */
 async function iniciarSDK(){
@@ -197,7 +197,7 @@ function garantir(ver,id){
   if(!subs.fotosIni){subs.fotosIni=true;escutarDoc('fotos','fotos',d=>{D.fotos=(d&&d.p)||{};D.fotosK=(d&&d.k)||{}})}
   if(!subs.dadosIni){subs.dadosIni=true;carregarDados().then(aplicar)}   // as provas do clube (Taça, Magusto, Natal…) carregam sempre
   if(ver==='camp'||ver==='prova'){
-    escutarDoc('rank','ranking_portal',d=>{D.rank=d?.ranking||null;D.rankHora=d?.atualizadoEm||null;carregarDados().then(aplicar)});
+    escutarDoc('rank','ranking_portal',d=>{D.rank=d?.ranking||null;D.rankHora=d?.atualizadoEm||null;D.rankEpoca=d?.epoca||null;carregarDados().then(aplicar)});
   }
   if(ver==='nacional'){escutarDoc('nac','nacional',d=>{D.nac=d})}
   if(ver==='taca'){escutarDoc('taca','taca',d=>{D.taca=d?(d.pub||null):null;D.tacaHora=d?.atualizadoEm||null})}
@@ -212,14 +212,31 @@ function provasDoRanking(rk){const m=new Map();
     if(!m.has(p.prova))m.set(p.prova,{nome:p.prova,tipo:p.tipo,jornadas:new Set(),ult:''});
     const e=m.get(p.prova);e.jornadas.add(Number(p.jornada));if((p.data||'')>e.ult)e.ult=p.data||''}));
   return[...m.values()].map(e=>({nome:e.nome,tipo:e.tipo,jornadas:[...e.jornadas].sort((a,b)=>a-b),ult:e.ult}))}
+/* ---------- Época em vigor (o ano anterior fica em «arquivo», à escolha) ---------- */
+const PUSH64='-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
+const anoDeId=id=>{id=String(id||'');if(id.length<8)return 0;let t=0;for(const c of id.slice(0,8)){const k=PUSH64.indexOf(c);if(k<0)return 0;t=t*64+k}return t?new Date(t).getFullYear():0};
+const anoDe=d=>{const y=parseInt(String(d||'').slice(0,4));return y>1990?y:0};
+function epocaVigente(){
+  const e=CTRL.epocaPublica;if(e&&e!=='auto'&&Number(e))return Number(e);
+  const hoje=new Date().toLocaleDateString('sv-SE'),ano=Number(hoje.slice(0,4));
+  const nat=[...(D.provas||[]),...(CTRL.publicados||[])].filter(x=>/natal/i.test(x.nome||'')&&anoDe(x.data)===ano).map(x=>x.data).sort().pop();
+  return nat?(hoje>nat?ano+1:ano):(hoje.slice(5)>='12-26'?ano+1:ano)}   // depois do Natal avança para o ano seguinte
+let EPOCA_SEL=0;                                   // 0 = a época em vigor; outro valor = arquivo escolhido
+const epocaVer=()=>EPOCA_SEL||epocaVigente();
+const projetor=()=>MODO_TV||seguir;
+const sepOn=k=>projetor()||!(CTRL.ocultarSep||[]).includes(k);   // separadores ligados/desligados pela gestão                // o projetor mostra sempre o que a gestão lhe enviar
+const provaNaEpoca=p=>{const a=anoDe(p.data);if(a)return a===epocaVer();
+  const vig=epocaVer()===epocaVigente();return (p.estado==='ativo'||p.estado==='agendado')?vig:!vig};
+const anoPub=p=>anoDe(p.data)||anoDeId(p.id);
+const pubEpoca=()=>projetor()?CTRL.publicados:CTRL.publicados.filter(p=>anoPub(p)===epocaVer());
 const ORD_EST={ativo:0,concluido:1,'':1,agendado:2};
 const EST_ROT={ativo:'🟢',concluido:'✅',agendado:'📅'};
-function listaProvas(){
+function listaProvas(todas){
   const map=new Map();
   (D.provas||[]).forEach(p=>map.set(p.nome,{nome:p.nome,tipo:p.tipo||'torneio',estado:p.estado||'',data:p.data||'',njor:Math.max(Number(p.jornadas)||1,1)}));
   provasDoRanking(D.rank).forEach(r=>{const m=map.get(r.nome),mx=Math.max(...r.jornadas,1);
     if(m)m.njor=Math.max(m.njor,mx);else map.set(r.nome,{nome:r.nome,tipo:r.tipo||'torneio',estado:'',data:r.ult,njor:mx})});
-  return[...map.values()].sort((a,b)=>{const ea=ORD_EST[a.estado]??1,eb=ORD_EST[b.estado]??1;if(ea!==eb)return ea-eb;
+  return[...map.values()].filter(p=>todas||projetor()||provaNaEpoca(p)).sort((a,b)=>{const ea=ORD_EST[a.estado]??1,eb=ORD_EST[b.estado]??1;if(ea!==eb)return ea-eb;
     return ea===2?(a.data||'9').localeCompare(b.data||'9'):(b.data||'').localeCompare(a.data||'')})}
 const ehCampeonato=p=>p.tipo==='campeonato';
 
@@ -247,6 +264,7 @@ const infoRank=()=>D.rankHora?hora(D.rankHora):'';
 
 function viewAnual(){
   if(!D.rank)return{msg:D.erro.rank?'Não foi possível ler o Campeonato ('+esc(D.erro.rank)+').':'Ainda sem classificações do Campeonato.'};
+  if(!projetor()&&D.rankEpoca&&String(D.rankEpoca)!==String(epocaVer()))return{sub:'Campeonato de Vizela · Ranking anual '+epocaVer(),msg:'<b>Época '+epocaVer()+'</b><br>Ainda sem resultados. Aparecem aqui assim que a primeira prova de '+epocaVer()+' for aberta.'};
   const sub='Campeonato de Vizela · Ranking anual';
   const lista=entradasRank().map(r=>({...r,pts:Number(r.totalPontos)||0,tac:soma(r.participacoes||[],'total'),n:(r.participacoes||[]).length})).filter(r=>r.n>0);
   lista.sort((a,b)=>b.pts-a.pts||a.tac-b.tac||a.nome.localeCompare(b.nome,'pt'));
@@ -259,7 +277,7 @@ function viewAnual(){
 const CLASS_OFICIAL={'Campeonato de Vizela 2026':{excluir:['Nuno Cunha'],ordem:{'Juniores':['Guilherme Pinto','Helder Tropa']}}};
 function viewProva(nome,vista){
   if(D.erro.rank&&!D.rank)return{msg:'Não foi possível ler os resultados ('+esc(D.erro.rank)+').'};
-  const prova=listaProvas().find(p=>p.nome===nome);
+  const prova=listaProvas(true).find(p=>p.nome===nome);
   if(!prova)return{msg:D.provas.length||D.rank?'Esta prova já não está disponível.':'A carregar…'};
   const camp=ehCampeonato(prova)&&prova.njor>1;
   const aviso=prova.estado==='agendado'?'📅 Agendado'+(prova.data?' para '+fmtData(prova.data):'')+'. ':'';
@@ -304,11 +322,13 @@ function viewProva(nome,vista){
 const viewCamp=()=>SEL.prova==='__anual__'?viewAnual():viewProva(SEL.prova,SEL.vista);
 
 /* ---------- Nacional (prova atual em «bangolfe», anteriores em «historico») ---------- */
-function nacOpcoes(){
-  const d=D.nac||{},out=[];
-  if(d.bangolfe)out.push({chave:'atual',nome:'Atual · '+(d.bangolfe.nome||'Prova Nacional')});
+const anoNac=h=>parseInt(h&&h.ano)||anoDe(h&&h.atualizadoEm);
+function nacOpcoes(todas){
+  const d=D.nac||{},out=[],ok=h=>todas||projetor()||anoNac(h)===epocaVer();
+  if(d.bangolfe&&ok(d.bangolfe))out.push({chave:'atual',nome:'Atual · '+(d.bangolfe.nome||'Prova Nacional')});
   Object.entries(d.historico||{}).sort((a,b)=>b[0].localeCompare(a[0])).forEach(([k,h])=>{
     if(d.bangolfe&&h.nome===d.bangolfe.nome&&String(h.ano)===String(d.bangolfe.ano))return;
+    if(!ok(h))return;
     out.push({chave:k,nome:h.nome||k})});
   return out}
 function nacEscolhido(){
@@ -317,6 +337,9 @@ function nacEscolhido(){
   return d.historico?.[k]||d.bangolfe||null}
 function viewNac(){
   if(!D.nac)return{msg:D.erro.nac?'Não foi possível ler o Nacional ('+esc(D.erro.nac)+').':'Ainda sem dados do Nacional.'};
+  if(!projetor()){const ops=nacOpcoes();
+    if(!ops.length)return{sub:'Nacional '+epocaVer(),msg:'<b>Época '+epocaVer()+'</b><br>Ainda sem provas do Nacional nesta época.'};
+    if(!ops.some(o=>o.chave===SEL.nac))SEL.nac=ops[0].chave}
   const d=nacEscolhido();if(!d)return{msg:'Ainda sem resultados do Nacional.'};
   const cats=d.categorias||{},vert=d.vertentes||{};
   const slides=ordenar(Object.keys(cats).filter(c=>(cats[c]||[]).length),CAT_NAC).map(cat=>{
@@ -435,8 +458,8 @@ function construirMenu(){
     cobertas=new Set(CTRL.publicados.flatMap(p=>[p.prova,p.nome]).filter(Boolean).map(nm)),   // já têm torneio livre publicado: não repetir
     torneios=ps.filter(p=>!ehCampeonato(p)&&!CTRL.ocultas.includes(p.nome)&&!cobertas.has(nm(p.nome)));
   const emTorneios=SEL.ver==='livre'||SEL.ver==='prova';
-  const tabs=[['camp','Campeonato',SEL.ver==='camp'],['nacional','Nacional',SEL.ver==='nacional']];
-  if(CTRL.publicados.length||torneios.length||emTorneios)tabs.push(['torneios','Torneios',emTorneios]);
+  const tabs=[];if(sepOn('camp'))tabs.push(['camp','Campeonato',SEL.ver==='camp']);if(sepOn('nacional'))tabs.push(['nacional','Nacional',SEL.ver==='nacional']);
+  if(sepOn('torn')&&(pubEpoca().length||torneios.length||emTorneios))tabs.push(['torneios','Torneios',emTorneios]);
   if(CTRL.tacaPublica||SEL.ver==='taca')tabs.push(['taca','Taça',SEL.ver==='taca']);
   let h='<div class="tabs">'+tabs.map(([k,n,on])=>'<button class="tab'+((on&&!seguir)?' on':'')+'" data-v="'+k+'">'+n+'</button>').join('')+'<button class="tab'+(seguir?' on':'')+'" id="bSeguir" title="Mostra o que está no ecrã do projetor">📺 Projetor</button></div>';
   if(SEL.ver==='camp'){
@@ -446,15 +469,20 @@ function construirMenu(){
   if(SEL.ver==='nacional'){const op=nacOpcoes();
     if(op.length>1)h+='<select id="selN">'+op.map(o=>'<option value="'+esc(o.chave)+'"'+(o.chave===SEL.nac?' selected':'')+'>'+esc(o.nome)+'</option>').join('')+'</select>'}
   if(emTorneios){
-    const lista=[...CTRL.publicados];if(SEL.ver==='livre'&&SEL.id&&!lista.find(x=>x.id===SEL.id))lista.unshift({id:SEL.id,nome:D.livre[SEL.id]?.meta?.nome||'Torneio'});
+    const lista=[...pubEpoca()];if(SEL.ver==='livre'&&SEL.id&&!lista.find(x=>x.id===SEL.id))lista.unshift({id:SEL.id,nome:D.livre[SEL.id]?.meta?.nome||'Torneio'});
     h+='<div class="tabs">'+lista.map(t=>'<button class="tab'+(SEL.ver==='livre'&&t.id===SEL.id?' on':'')+'" data-t="'+esc(t.id)+'">'+esc(t.nome)+'</button>').join('')+
       torneios.map(p=>'<button class="tab'+(SEL.ver==='prova'&&p.nome===SEL.prova?' on':'')+'" data-p="'+esc(p.nome)+'">'+(EST_ROT[p.estado]?EST_ROT[p.estado]+' ':'')+esc(p.nome)+'</button>').join('')+'</div>'}
+  {const anos=new Set([epocaVigente()]);
+    (D.provas||[]).forEach(p=>{const a=anoDe(p.data);if(a)anos.add(a)});CTRL.publicados.forEach(p=>{const a=anoPub(p);if(a)anos.add(a)});
+    Object.values((D.nac||{}).historico||{}).forEach(h=>{const a=anoNac(h);if(a)anos.add(a)});if(D.nac&&D.nac.bangolfe){const a=anoNac(D.nac.bangolfe);if(a)anos.add(a)}
+    if(anos.size>1)h+='<div class="tabs" style="margin-top:6px"><label style="font-size:.75rem;opacity:.8;align-self:center">Época</label><select id="selE">'+[...anos].sort((a,b)=>b-a).map(y=>'<option value="'+y+'"'+(y===epocaVer()?' selected':'')+'>'+y+(y===epocaVigente()?' · em curso':' · arquivo')+'</option>').join('')+'</select></div>'}
   m.innerHTML=h;
+  {const se=$('selE');if(se)se.onchange=()=>{const y=Number(se.value);EPOCA_SEL=(y===epocaVigente())?0:y;userSel=false;seguir=false;SEL.cat='';SEL.ver='camp';aplicar()}}
   m.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const k=b.dataset.v;
     if(k==='camp'){selDefeito();escolher({ver:'camp',prova:SEL.prova,vista:SEL.vista})}   // o Ranking anual fica à escolha, no seletor
     else if(k==='nacional')escolher({ver:'nacional',nac:'atual'});
     else if(k==='taca')escolher({ver:'taca'});
-    else if(CTRL.publicados[0])escolher({ver:'livre',id:CTRL.publicados[0].id});
+    else if(pubEpoca()[0])escolher({ver:'livre',id:pubEpoca()[0].id});
     else if(torneios[0])escolher({ver:'prova',prova:torneios[0].nome,vista:'geral'})});
   m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>escolher({ver:'livre',id:b.dataset.t}));
   m.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>escolher({ver:'prova',prova:b.dataset.p,vista:'geral'}));
@@ -475,6 +503,17 @@ function selDefeito(){
   Object.values(D.rank||{}).forEach(r=>(r.participacoes||[]).forEach(x=>{if(x.prova===p.nome&&Number(x.jornada)>max)max=Number(x.jornada)}));
   SEL.ver='camp';SEL.prova=p.nome;SEL.vista=(p.njor>1&&max)?String(max):'geral';
 }
+function guardaSep(){   // se o separador pedido está desligado, vai para o primeiro que esteja ligado
+  const kv={camp:'camp',nacional:'nacional',livre:'torn',prova:'torn'}[SEL.ver];
+  if(kv&&sepOn(kv))return;
+  if(SEL.ver==='taca'&&CTRL.tacaPublica)return;
+  const torneios=listaProvas().filter(p=>!ehCampeonato(p)&&!CTRL.ocultas.includes(p.nome));
+  if(sepOn('camp')){selDefeito();return}
+  if(sepOn('torn')&&pubEpoca()[0]){SEL.ver='livre';SEL.id=pubEpoca()[0].id;return}
+  if(sepOn('torn')&&torneios[0]){SEL.ver='prova';SEL.prova=torneios[0].nome;SEL.vista='geral';return}
+  if(sepOn('nacional')){SEL.ver='nacional';SEL.nac='atual';return}
+  if(CTRL.tacaPublica){SEL.ver='taca';return}
+  SEL.ver='vazio'}
 function selDeCtrl(){SEL.ver=CTRL.fonte;SEL.prova=CTRL.camp.prova;SEL.vista=CTRL.camp.vista;SEL.id=CTRL.livre.id;SEL.nac=CTRL.nac.chave}
 function aplicar(){
   try{
@@ -482,9 +521,10 @@ function aplicar(){
     $('menu').style.display='';
     if(MODO_TV||seguir)selDeCtrl();
     else if(!userSel)selDefeito();
+    if(!projetor())guardaSep();
     garantir(SEL.ver,SEL.id);
     let v;if(!FS)v={msg:'Sem ligação à base de dados. Verifica a internet.'};
-    else v=SEL.ver==='taca'?viewTaca():SEL.ver==='nacional'?viewNac():SEL.ver==='livre'?viewLivre():SEL.ver==='prova'?viewProva(SEL.prova,SEL.vista):viewCamp();
+    else v=SEL.ver==='vazio'?{msg:'<b>Sem resultados disponíveis de momento.</b>'}:SEL.ver==='taca'?viewTaca():SEL.ver==='nacional'?viewNac():SEL.ver==='livre'?viewLivre():SEL.ver==='prova'?viewProva(SEL.prova,SEL.vista):viewCamp();
     construirMenu();desenhar(v);sincronizarURL();
     if(seguir&&!MODO_TV)$('info').textContent=($('info').textContent?$('info').textContent+' · ':'')+'A seguir o projetor';
   }catch(e){$('stage').innerHTML='<div class="empty">Ocorreu um erro ao mostrar os resultados. A tentar de novo…</div>';console.warn(e)}
