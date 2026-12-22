@@ -110,6 +110,14 @@ input:focus,select:focus{outline:none;border-color:var(--accent)}
 .modo-btn{background:transparent;border:none;color:var(--text2);font-size:11px;padding:5px 9px;cursor:pointer}
 .modo-btn.ativo{background:var(--accent);color:#0a1628;font-weight:700}
 </style>
+<style>
+.aj{margin:0 0 16px;border:1px solid rgba(212,130,10,.5);border-left:5px solid var(--accent);border-radius:10px;background:rgba(212,130,10,.07)}
+.aj summary{cursor:pointer;padding:10px 14px;font-weight:800;letter-spacing:.4px;list-style:none;color:var(--accent2)}
+.aj summary::-webkit-details-marker{display:none}.aj summary:after{content:"＋ abrir";float:right;font-size:11px;opacity:.85}.aj[open] summary:after{content:"− fechar"}
+.aj ol{margin:0;padding:2px 16px 12px;counter-reset:aj}.aj li{list-style:none;position:relative;padding:6px 0 6px 36px;counter-increment:aj;line-height:1.5;font-size:13px;border-bottom:1px dashed rgba(212,130,10,.25)}
+.aj li:last-child{border-bottom:0}.aj li:before{content:counter(aj);position:absolute;left:0;top:5px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#060d18;font-weight:900;text-align:center;line-height:24px;font-size:12px}
+.aj .aj-n{margin:0 16px 12px;font-size:12px;opacity:.85}
+</style>
 </head>
 <body>
 
@@ -135,6 +143,11 @@ input:focus,select:focus{outline:none;border-color:var(--accent)}
 
   <!-- ═══ VISTA: LISTA DE TORNEIOS ═══ -->
   <div id="view-lista">
+<details class="aj"><summary>📖 Como criar um torneio — passo a passo</summary><ol>
+<li>No cartão <b>«📅 Próximos torneios do calendário»</b> carrega em <b>«➕ Criar torneio»</b>. Vêm de <b>🏆 Campeonato → 🗂 Provas</b>. Para um torneio fora do calendário usa <b>«+ Novo Torneio»</b>.</li>
+<li>Confirma o <b>nome</b> e a <b>data</b>. Depois clica no cartão do torneio para o abrir.</li>
+<li><b>Pôr no ar:</b> os torneios novos publicam-se sozinhos se, em <b>📺 Ecrãs</b>, «Publicar sozinho os torneios livres novos» estiver 🟢 LIGADO. Para <b>retirar</b>: 📺 Ecrãs → Torneios livres → ⚪ DESLIGADO.</li>
+<li><b>Apagar</b> (🗑️) é definitivo e apaga também as inscrições. Em dúvida, desliga em vez de apagar e faz antes uma cópia (💾 Cópia).</li></ol></details>
     <div class="top-actions">
       <h2>Torneios</h2>
       <button class="btn" onclick="abrirModalNovoTorneio()">+ Novo Torneio</button>
@@ -147,6 +160,15 @@ input:focus,select:focus{outline:none;border-color:var(--accent)}
 
   <!-- ═══ VISTA: TORNEIO ABERTO ═══ -->
   <div id="view-torneio" class="hidden">
+<details class="aj"><summary>📖 Como correr o torneio — passo a passo</summary><ol>
+<li><b>⚙️ Configurar:</b> confirma as <b>categorias</b>, as voltas e o <b>«Formato do dia»</b> (2 Mini + 2 Peter, 4 Peter…). Pode mudar-se até haver resultados.</li>
+<li><b>Inscrever:</b> em <b>«👥 Lista de jogadores»</b> procura, marca e carrega em <b>«Adicionar selecionados»</b>. Alguém novo: <b>«Inscrever Jogador»</b> — escolhe o nome da lista e o clube e a categoria preenchem-se sozinhos. Vários de uma vez: <b>«📋 Importar Lista»</b>.</li>
+<li>Convidados e iniciantes que não jogam o Campeonato: marca <b>🚫 «Só torneio»</b>.</li>
+<li><b>Clube errado ou jogador novo?</b> Corrige o clube na linha do jogador, ou em <b>«🗂️ Gerir bolsa de jogadores»</b> para ficar certo nos próximos torneios.</li>
+<li><b>🖨️ Protocolos → Imprimir:</b> A4, 2 por folha, escala 100%.</li>
+<li><b>Lançar:</b> clica no jogador → <b>«Σ Por total»</b> (mais rápido) ou <b>«⛳ Por buraco»</b>.</li>
+<li><b>No fim:</b> <b>«📊 Resultados (Excel)»</b>. Se vale como jornada: <b>«📥 Usar como jornada do Campeonato»</b> (antes faz 💾 Cópia).</li></ol>
+<div class="aj-n">Projetor: 📺 Ecrãs → «1. O que mostrar» → Torneio → «Enviar para a TV».</div></details>
     <div class="top-actions">
       <div>
         <button class="btn-icon" onclick="voltarLista()">←</button>

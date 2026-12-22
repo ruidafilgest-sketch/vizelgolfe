@@ -156,6 +156,12 @@ details:not(.cx *){background:var(--navy2);border:1px solid var(--border);border
   background:var(--navy);border-radius:8px;padding:10px 16px;
   display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;
 }.cx #nac-dot{width:8px;height:8px;border-radius:50%;background:#6b7280;flex-shrink:0;}.cx #nac-dot.verde{background:#4ade80;animation:blink 1.5s ease-in-out infinite;}.cx #nac-dot.laranja{background:#f59e0b;}@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}.cx #nac-status-text{font-size:0.78rem;color:rgba(255,255,255,0.7);}.cx #nac-countdown{font-family:"Bebas Neue",sans-serif;font-size:1rem;color:var(--org2);margin-left:auto;}.cx #modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:500;padding:20px;}.cx #modal-overlay.on{display:flex;}.cx #modal-box{background:var(--bg2);border-radius:12px;width:100%;max-width:700px;max-height:90vh;overflow-y:auto;padding:28px;}.cx #modal-close{float:right;background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--dim);}.cx .notif{position:fixed;bottom:20px;right:20px;background:var(--green);color:#fff;padding:10px 18px;border-radius:8px;font-size:0.82rem;font-weight:700;z-index:999;display:none;animation:slideup 0.3s ease;}@keyframes slideup{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}.cx #sync-status{font-size:0.68rem;letter-spacing:1px;color:rgba(255,255,255,0.4);}@media(max-width:768px){.cx #sidebar{width:56px;}.cx .nav-item span.label{display:none;}.cx .nav-item{justify-content:center;padding:12px 8px;}.cx .secao{padding:12px;}}.cx{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1a1e28;font-size:14px;line-height:1.4}.cxpage{background:#f0f2f5;border-radius:12px;padding:16px;margin-bottom:14px}.cxpage h2{color:#d4820a}.cx *{box-sizing:border-box}.cx .stat-tab{background:#fff;border:1px solid #d3d9e2;border-radius:8px;padding:7px 14px;font-weight:600;cursor:pointer;color:#1a2d4f;font-size:.85rem}.cx .stat-tab:hover{border-color:#d4820a}.cx .stat-tab.on{background:#1a2d4f;color:#fff;border-color:#1a2d4f}.cx select{border:1px solid #d3d9e2;border-radius:8px;padding:7px 10px;background:#fff;color:#1a1e28}
+.aj{margin:0 0 16px;border:1px solid rgba(212,175,55,.45);border-left:5px solid var(--gold);border-radius:10px;background:rgba(212,175,55,.07)}
+.aj summary{cursor:pointer;padding:10px 14px;font-weight:800;letter-spacing:.4px;list-style:none;color:var(--gold)}
+.aj summary::-webkit-details-marker{display:none}.aj summary:after{content:"＋ abrir";float:right;font-size:.72rem;opacity:.85}.aj[open] summary:after{content:"− fechar"}
+.aj ol{margin:0;padding:2px 16px 12px;counter-reset:aj}.aj li{list-style:none;position:relative;padding:6px 0 6px 36px;counter-increment:aj;line-height:1.5;border-bottom:1px dashed rgba(212,175,55,.2)}
+.aj li:last-child{border-bottom:0}.aj li:before{content:counter(aj);position:absolute;left:0;top:5px;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#060d18;font-weight:900;text-align:center;line-height:24px;font-size:.8rem}
+.aj .aj-n{margin:0 16px 12px;font-size:.82rem;opacity:.85}
 .printonly{display:none}
 @media print{
  html,body{height:auto!important;overflow:visible!important;background:#fff!important;color:#000!important;display:block!important}
@@ -821,7 +827,7 @@ function abrir(){ABERTO=true;$('login').style.display='none';$('app').style.disp
   montarNav();ouvir();irHash();renderEstado();carregarAF()}
 
 /* ---------- ligação aos dados ---------- */
-const ctrlPadrao=()=>({fonte:'camp',camp:{prova:'__anual__',vista:'geral'},livre:{id:''},nacional:{chave:'atual'},categoria:'',publicados:[],ocultas:[],epocaPublica:'auto',ocultarSep:[],publicoAtivo:true,tacaPublica:false,fotosPublicas:true});
+const ctrlPadrao=()=>({fonte:'camp',camp:{prova:'__anual__',vista:'geral'},livre:{id:''},nacional:{chave:'atual'},categoria:'',publicados:[],ocultas:[],epocaPublica:'auto',ocultarSep:[],arquivoPublico:false,publicoAtivo:true,tacaPublica:false,fotosPublicas:true});
 function ouvir(){
   const falha=e=>{ST.erro='sem ligação à base de dados ('+((e&&e.code)||'erro')+')';renderEstado()};
   onSnapshot(doc(fs,COL,'dados'),s=>{if(ST.sujo||ST.aGuardar)return;const d=s.exists()?s.data():null;if(d&&d._v&&d._v===ST.v)return;D=normalizar(d||dadosVazio());DEXISTE=!!d;iniciarContexto();renderAtual();renderBanner();copiaDiaria()},falha);
@@ -871,10 +877,57 @@ function iniciarContexto(){
   if(!D.provas.length){CAMP.p=null;return}
   if(!provaC()){const c=D.provas.find(p=>p.tipo==='campeonato'&&p.estado==='ativo')||D.provas.find(p=>p.tipo==='campeonato')||D.provas[0];CAMP.p=c.id;let j=1;for(let k=1;k<=(c.jornadas||1);k++){if(!M.temResultados(c,k)){j=k;break}j=k}CAMP.j=j}
   const p=provaC();if(CAMP.j>(p.jornadas||1))CAMP.j=1}
+
+const AJ=new Set();
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.aj){d.open?AJ.add(d.dataset.aj):AJ.delete(d.dataset.aj)}},true);
+function ajuda(k,tit,passos,nota){return'<details class="aj" data-aj="'+k+'"'+(AJ.has(k)?' open':'')+'><summary>📖 '+tit+'</summary><ol>'+passos.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+(nota?'<div class="aj-n">'+nota+'</div>':'')+'</details>'}
+const AJUDAS={
+ jorn:()=>ajuda('jorn','Como fazer uma jornada — passo a passo',[
+  'No topo escolhe a <b>Prova</b> e a <b>Jornada</b>.',
+  'Vem de um torneio? Antes, vai a <b>💾 Cópia → «Descarregar cópia»</b>. Depois, aqui, separador <b>📥 Importar torneio</b> → escolhe o torneio → confirma o formato, as voltas e os jogadores → <b>«Importar»</b>.',
+  'Sem torneio? Usa <b>✍️ Lançar resultados</b> e escreve à mão.',
+  'Apareceu aviso de empate? <b>⚖️ Desempates</b> → decide. Correções de pontos: <b>🔧 Ajustes de pontos</b>.',
+  'Importaste por engano? Na faixa azul carrega em <b>«↩ Anular importação»</b>, corrige o torneio e importa de novo.',
+  'Jornada diferente (por ex. 4 Peter)? <b>⚙ Configurar jornada</b>.'],'O Campeonato não se atualiza sozinho: depois de corrigir um torneio, importa outra vez.'),
+ cls:()=>ajuda('cls','Como ver, imprimir e exportar classificações',[
+  'Em <b>Ver</b> escolhe o <b>🏆 Ranking anual</b> ou uma prova.',
+  'No ranking anual podes mudar a <b>Época</b> (a em curso vem por defeito).',
+  'Numa prova escolhe a <b>Vista</b>: Geral ou uma jornada.',
+  'Para papel: <b>🖨️ Imprimir / PDF</b>. Para Excel: <b>📊 Excel (CSV)</b>.']),
+ provas:()=>ajuda('provas','Como criar e gerir provas',[
+  'Para criar, usa o cartão <b>«Nova prova»</b> no fundo: nome, tipo, data e nº de jornadas → <b>«Criar prova»</b>. Para o Campeonato o nome tem de ter <b>«Vizela»</b> (por ex. <i>Campeonato de Vizela 2027</i>), senão não conta bónus.',
+  'Em cada prova escolhe o <b>estado</b>: <b>Agendado</b> → <b>Ativo</b> (a decorrer) → <b>Concluído</b>.',
+  'Preenche as <b>«Datas das jornadas»</b> (J1, J2…).',
+  '<b>Pontuação e bónus</b>: por defeito 25 pontos ao 1.º, bónus Mini 1, bónus Peter 1, participação completa 0.',
+  '«Apagar prova» só aparece quando ainda não há resultados. O que fica visível aos atletas decide-se em <b>📺 Ecrãs</b>.']),
+ ecras:()=>ajuda('ecras','Como pôr no ar e retirar — passo a passo',[
+  '<b>Projetor:</b> em <b>«1. O que mostrar»</b> escolhe a fonte (Campeonato, Nacional, Torneio ou Taça), a prova e a vista → <b>«Enviar para a TV»</b>.',
+  '<b>Link dos atletas:</b> o cartão <b>🔗 Link público</b> liga/desliga tudo. Em <b>«2. Ligar / desligar»</b> controlas cada separador, cada torneio e cada prova: <b>🟢 LIGADO</b> = veem · <b>⚪ DESLIGADO</b> = não veem.',
+  '<b>Nova época:</b> no cartão <b>📅 Época</b> escolhe o ano (ou «Automática»). O que for de outra época fica oculto.',
+  '<b>Retirar um torneio:</b> secção 2 → <b>Torneios livres</b> → ⚪ DESLIGADO. Os dados ficam guardados.',
+  'Depois de mudar, abre o link dos atletas num telemóvel e confirma (Ctrl + F5 se ainda aparecer o antigo).'],'Desligar não apaga nada — podes voltar a ligar quando quiseres.'),
+ atletas:()=>ajuda('atletas','Como gerir atletas',[
+  'Para juntar alguém: <b>«Adicionar atleta»</b> → nome completo, categoria e clube → <b>Adicionar</b>.',
+  'Para corrigir: muda o nome, a categoria ou o clube <b>na própria linha</b> (guarda sozinho).',
+  'Quem já não joga: desmarca <b>Ativo</b>. Só apaga se foi engano.',
+  'Só quem está nesta lista pode ser importado de um torneio para uma jornada. O nome tem de ser igual ao do torneio.'],'A bolsa de jogadores para inscrever em torneios está em 🏌️ Torneios → «Gerir bolsa de jogadores».'),
+ nac:()=>ajuda('nac','Como atualizar o Nacional — passo a passo',[
+  'Abre <b>«🔄 Atualizar do site da Federação»</b>.',
+  'Cola o <b>endereço</b> da página de resultados e escreve o <b>Nome</b> da prova.',
+  '<b>Confirma o «Ano»</b> (por ex. 2027) e o <b>Tipo</b> (CNI, CNC, Taça ou Outro).',
+  'Indica as vertentes e nº de voltas do <b>Grupo A</b> (Homens, Senhoras, Infantis) e do <b>Grupo B</b>.',
+  '<b>«Atualizar agora»</b> lê uma vez; <b>«Atualizar automaticamente»</b> repete de 1 em 1, 2 em 2 ou 5 em 5 minutos; <b>«Parar»</b> no fim.',
+  'Para os atletas verem: <b>📺 Ecrãs → Nacional → 🟢 LIGADO</b>.'],'As edições anteriores ficam guardadas no histórico, nos botões das edições, no topo.'),
+ copia:()=>ajuda('copia','Como guardar e repor — passo a passo',[
+  '<b>Guardar:</b> <b>«💾 Descarregar cópia»</b>. Faz sempre antes de importar uma jornada e no fim de cada prova.',
+  '<b>Voltar atrás num erro:</b> em <b>Pontos de restauro</b> escolhe a hora (há um por dia e um antes de cada importação) → <b>«Repor»</b>.',
+  '<b>Repor de um ficheiro:</b> usa «Repor» e escolhe a cópia guardada.',
+  'Antes de repor, o sistema guarda sozinho o estado atual.'])
+};
 function renderCamp(){
   const w=$('camp-wrap');
   const sub=[['jorn','📅 Jornadas'],['cls','📊 Classificações'],['provas','🗂 Provas']];
-  w.innerHTML='<div class="pills" id="c-sub">'+sub.map(([k,n])=>'<button data-sub="'+k+'" class="'+(CAMP.sub===k?'on':'')+'">'+n+'</button>').join('')+'</div><div id="c-corpo"></div>';
+  w.innerHTML='<div class="pills" id="c-sub">'+sub.map(([k,n])=>'<button data-sub="'+k+'" class="'+(CAMP.sub===k?'on':'')+'">'+n+'</button>').join('')+'</div>'+AJUDAS[CAMP.sub==='jorn'?'jorn':CAMP.sub==='cls'?'cls':'provas']()+'<div id="c-corpo"></div>';
   if(CAMP.sub==='jorn')renderJornadas();else if(CAMP.sub==='cls')renderClass();else renderProvas()}
 
 /* ----- Jornadas ----- */
@@ -1123,7 +1176,7 @@ function atletaTemResultados(id){return D.provas.some(p=>Object.values(p.resulta
 function renderAtletas(){
   const w=$('atl-wrap'),q=ATLF.toLowerCase();
   const L=D.atletas.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt')).filter(a=>!q||a.nome.toLowerCase().includes(q));
-  w.innerHTML='<h2>Atletas</h2><p class="nota">A lista única de pessoas do Campeonato. Quem aparece aqui pode ser importado de um torneio para uma jornada (o ID dos protocolos vem daqui). '+D.atletas.length+' atletas.</p>'+
+  w.innerHTML='<h2>Atletas</h2>'+AJUDAS.atletas()+'<p class="nota">A lista única de pessoas do Campeonato. Quem aparece aqui pode ser importado de um torneio para uma jornada (o ID dos protocolos vem daqui). '+D.atletas.length+' atletas.</p>'+
     '<div class="card"><h3>Adicionar atleta</h3><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><input id="at-nome" placeholder="Nome completo" style="min-width:240px"><select id="at-cat">'+CATEGORIAS.map(c=>'<option>'+c+'</option>').join('')+'</select><select id="at-clube">'+CLUBES.map(c=>'<option value="'+c+'"'+(c==='VZG'?' selected':'')+'>'+clubeRot(c)+'</option>').join('')+'</select><button class="btn p" data-aa="add">Adicionar</button></div></div>'+
     '<div class="ctx"><div><label>Procurar</label><input id="at-q" value="'+esc(ATLF)+'" placeholder="nome…"></div></div>'+
     '<div class="bloco"><div class="tw"><table><thead><tr><th>ID</th><th class="l">Nome</th><th>Categoria</th><th>Clube</th><th>Ativo</th><th></th></tr></thead><tbody>'+L.map(a=>'<tr data-aid="'+a.id+'"><td>'+a.id+'</td><td class="l"><input data-af="nome" value="'+esc(a.nome)+'" style="min-width:220px"></td><td><select data-af="categoria">'+CATEGORIAS.map(c=>'<option'+(c===a.categoria?' selected':'')+'>'+c+'</option>').join('')+'</select></td><td><select data-af="clube"><option value="">—</option>'+CLUBES.map(c=>'<option value="'+c+'"'+(c===a.clube?' selected':'')+'>'+clubeRot(c)+'</option>').join('')+'</select></td><td><input type="checkbox" data-af="ativo" '+(a.ativo!==false?'checked':'')+' title="Desmarcar esconde o atleta das listas de lançamento, sem apagar o histórico"></td><td>'+(atletaTemResultados(a.id)?'':'<button class="btn s red" data-aa="del" data-id="'+a.id+'">Apagar</button>')+'</td></tr>').join('')+'</tbody></table></div></div>'}
@@ -1172,11 +1225,11 @@ function renderEcras(){
   if(!ECR._ini)ecrDeCtrl();
   const camps=D.provas.filter(p=>p.tipo==='campeonato'),pr=D.provas.find(p=>p.nome===ECR.prova);
   const clube=D.provas.filter(p=>p.tipo!=='campeonato');
-  let h='<h2>Ecrãs</h2><div class="al i">📺 <b>Agora na TV:</b> '+esc(descreverCtrl(CTRL))+(CTRL.categoria?' · '+esc(CTRL.categoria):'')+'</div>';
+  let h='<h2>Ecrãs</h2>'+AJUDAS.ecras()+'<div class="al i">📺 <b>Agora na TV:</b> '+esc(descreverCtrl(CTRL))+(CTRL.categoria?' · '+esc(CTRL.categoria):'')+'</div>';
   {const on=CTRL.publicoAtivo!==false;
     h+='<div class="card" style="border-color:'+(on?'rgba(46,204,113,.5)':'rgba(239,68,68,.6)')+'"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:230px"><b style="font-size:1.05rem">🔗 Link público dos resultados: <span style="color:'+(on?'#2ecc71':'#ef4444')+'">'+(on?'LIGADO':'DESLIGADO')+'</span></b><div class="nota" style="margin-top:4px">'+(on?'Quem tiver o link <b>vizelgolfe.net/publico.html</b> vê os resultados (atletas, sócios e TV do projetor).':'O link mostra apenas «Resultados indisponíveis de momento». A TV do projetor também fica sem resultados.')+'</div></div><button class="btn '+(on?'red':'p')+'" data-ea="publico">'+(on?'Desligar link público':'Ligar link público')+'</button></div></div>'}
   {const ep=CTRL.epocaPublica===undefined?'auto':CTRL.epocaPublica,y0=new Date().getFullYear(),anos=[y0-1,y0,y0+1,y0+2];
-    h+='<div class="card"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:230px"><b style="font-size:1.05rem">📅 Época nos resultados públicos: <span style="color:var(--acc,#f3d98b)">'+(ep==='auto'?'Automática':ep)+'</span></b><div class="nota" style="margin-top:4px">O link público mostra <b>só a época escolhida</b>. As épocas anteriores ficam num seletor «arquivo» (não aparecem logo). <b>Automática</b> = avança sozinha para o ano seguinte depois do Natal. A TV do projetor mostra sempre o que enviares em «1. O que mostrar».</div></div><select id="e-epoca" style="min-width:150px"><option value="auto"'+(ep==='auto'?' selected':'')+'>Automática</option>'+anos.map(y=>'<option value="'+y+'"'+(String(ep)===String(y)?' selected':'')+'>'+y+'</option>').join('')+'</select></div></div>'}
+    h+='<div class="card"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:230px"><b style="font-size:1.05rem">📅 Época nos resultados públicos: <span style="color:var(--acc,#f3d98b)">'+(ep==='auto'?'Automática':ep)+'</span></b><div class="nota" style="margin-top:4px">O link público mostra <b>só a época escolhida</b>. As épocas anteriores ficam <b>ocultas</b> e o link mostra uma mensagem a dizer que estão à guarda da Direção. <b>Automática</b> = avança sozinha para o ano seguinte depois do Natal. A TV do projetor mostra sempre o que enviares em «1. O que mostrar».</div></div><select id="e-epoca" style="min-width:150px"><option value="auto"'+(ep==='auto'?' selected':'')+'>Automática</option>'+anos.map(y=>'<option value="'+y+'"'+(String(ep)===String(y)?' selected':'')+'>'+y+'</option>').join('')+'</select></div><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px;border-top:1px solid rgba(255,255,255,.12);padding-top:10px"><div style="flex:1;min-width:230px"><b>Arquivo de épocas anteriores no link público</b><div class="nota" style="margin-top:2px">Desligado: os atletas não veem anos anteriores (só a mensagem da Direção). Ligado: aparece o seletor «Época».</div></div><button class="btn s'+(CTRL.arquivoPublico?' p':'')+'" data-ea="arquivo">'+(CTRL.arquivoPublico?'🟢 LIGADO':'⚪ DESLIGADO')+'</button></div></div>'}
   h+='<div class="sec-t">1. O que mostrar</div><div class="card"><div class="ctx" style="border:0;padding:0;background:none;margin:0"><div><label>Fonte</label><select id="e-fonte"><option value="camp"'+(ECR.fonte==='camp'?' selected':'')+'>Campeonato</option><option value="nacional"'+(ECR.fonte==='nacional'?' selected':'')+'>Nacional</option><option value="torneios"'+(ECR.fonte==='torneios'?' selected':'')+'>Torneio</option><option value="taca"'+(ECR.fonte==='taca'?' selected':'')+'>Taça de Vizela</option></select></div>';
   if(ECR.fonte==='camp'){h+='<div><label>Prova</label><select id="e-prova"><option value="__anual__"'+(ECR.prova==='__anual__'?' selected':'')+'>Ranking anual</option>'+camps.map(p=>'<option value="'+esc(p.nome)+'"'+(p.nome===ECR.prova?' selected':'')+'>'+esc(p.nome)+'</option>').join('')+'</select></div>';
     if(ECR.prova!=='__anual__'&&pr)h+='<div><label>Vista</label><select id="e-vista"><option value="geral"'+(ECR.vista==='geral'?' selected':'')+'>Classificação geral</option>'+Array.from({length:pr.jornadas||1},(_,i)=>i+1).map(j=>'<option value="'+j+'"'+(ECR.vista===String(j)?' selected':'')+'>Jornada '+j+'</option>').join('')+'</select></div>';
@@ -1289,6 +1342,7 @@ $('sec-ecras').addEventListener('click',async ev=>{
       await sincronizarFotos()}
     else if(a==='fotossync'){b.disabled=true;try{await sincronizarFotos()}finally{b.disabled=false}}
     else if(a==='auto'){const lig=!CTRL.autoPublicar;await gravarCtrl(lig?{autoPublicar:true,autoPublicarDesde:Date.now()}:{autoPublicar:false});toast(lig?'Publicação automática ligada.':'Publicação automática desligada.')}
+    else if(a==='arquivo'){const lig=!CTRL.arquivoPublico;await gravarCtrl({arquivoPublico:lig});toast(lig?'Arquivo de épocas anteriores visível no link público.':'Arquivo oculto: só se vê a época em curso.')}
     else if(a==='sep'){const k=b.dataset.k,l=CTRL.ocultarSep||[];await gravarCtrl({ocultarSep:l.includes(k)?l.filter(x=>x!==k):[...l,k]})}
     else if(a==='ocultar'){const n=b.dataset.nome,o=CTRL.ocultas.includes(n);await gravarCtrl({ocultas:o?CTRL.ocultas.filter(x=>x!==n):[...CTRL.ocultas,n]})}
   }catch(e){toast('Não foi possível guardar ('+((e&&e.code)||'erro')+').',true)}});
@@ -1304,7 +1358,7 @@ function edicoesNac(){const out=[];if(NAC&&NAC.bangolfe)out.push({k:'atual',rot:
 function corTotalNac(total,nV,tipo){const n=Number(total);if(isNaN(n)||n<=0||!nV)return'cv-null';const m=n/nV;if(tipo==='mini')return m<=19?'cv-blue':m<=24?'cv-green':m<=29?'cv-red':'cv-gray';return m<=24?'cv-blue':m<=29?'cv-green':m<=35?'cv-red':'cv-gray'}
 function renderNac(){
   const w=$('nac-wrap'),ed=edicoesNac(),e=ed.find(x=>x.k===NACK)||ed[0];
-  let h='<h2>Nacional</h2><div class="pills" id="n-ed">'+ed.map(x=>'<button data-e="'+esc(x.k)+'" class="'+(e&&x.k===e.k?'on':'')+'">'+esc(x.rot)+'</button>').join('')+'</div>';
+  let h='<h2>Nacional</h2>'+AJUDAS.nac()+'<div class="pills" id="n-ed">'+ed.map(x=>'<button data-e="'+esc(x.k)+'" class="'+(e&&x.k===e.k?'on':'')+'">'+esc(x.rot)+'</button>').join('')+'</div>';
   h+='<details id="n-upd"><summary>🔄 Atualizar do site da Federação</summary><div style="padding:6px 0 12px"><p class="nota">Cola o endereço da página de resultados. O sistema lê a tabela e guarda a edição (as anteriores ficam no histórico).</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><div><label class="nota" style="margin:0">Endereço dos resultados</label><br><input id="n-url" style="min-width:320px" placeholder="http://www.fp-minigolfe.com/resultados/2026/cni/result.htm"></div><div><label class="nota" style="margin:0">Nome</label><br><input id="n-nome" style="width:120px" placeholder="CNI 2026"></div><div><label class="nota" style="margin:0">Ano</label><br><input id="n-ano" style="width:80px" value="'+new Date().getFullYear()+'"></div><div><label class="nota" style="margin:0">Tipo</label><br><select id="n-tipo"><option>CNI</option><option>CNC</option><option>Taça</option><option>Outro</option></select></div></div>'+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:8px"><div><label class="nota" style="margin:0">Grupo A (Homens, Senhoras, Infantis)</label><br><select id="n-ga"><option value="mini">Mini</option><option value="peter">Peter</option></select> <input id="n-gav" type="number" value="7" style="width:60px"> voltas</div><div><label class="nota" style="margin:0">Grupo B (restantes)</label><br><select id="n-gb"><option value="peter">Peter</option><option value="mini">Mini</option></select> <input id="n-gbv" type="number" value="6" style="width:60px"> voltas</div></div>'+
     '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn p" data-na="agora">Atualizar agora</button><select id="n-mins"><option value="0">só uma vez</option><option value="1">de 1 em 1 min</option><option value="2">de 2 em 2 min</option><option value="5">de 5 em 5 min</option></select><button class="btn" data-na="auto">Atualizar automaticamente</button><button class="btn red" data-na="parar" style="display:'+(NACTIM?'':'none')+'">Parar</button><span id="n-log" class="nota" style="margin:0">'+esc(NACLOG)+'</span></div></div></details>';
@@ -1399,7 +1453,7 @@ $('sec-nac').addEventListener('click',async ev=>{
 /* ---------- Cópia de segurança e migração ---------- */
 function renderCopia(){
   const w=$('copia-wrap'),nT=Object.keys(TORN).length;
-  w.innerHTML='<h2>Cópia de segurança</h2><p class="nota">Guarda <b>tudo</b> num ficheiro: atletas, provas e resultados, desempates, ajustes, Nacional, controlo da TV e torneios livres. O ficheiro tem o mesmo formato do sistema antigo.</p>'+
+  w.innerHTML='<h2>Cópia de segurança</h2>'+AJUDAS.copia()+'<p class="nota">Guarda <b>tudo</b> num ficheiro: atletas, provas e resultados, desempates, ajustes, Nacional, controlo da TV e torneios livres. O ficheiro tem o mesmo formato do sistema antigo.</p>'+
     '<div class="card"><h3>🔧 Testar a ligação</h3><p class="nota">Confirma que o sistema consegue <b>ler e guardar</b> na base de dados. Faz isto na primeira vez, ou se aparecer "Não guardado".</p><button class="btn" data-ca="diag">Testar ligação</button> <div id="ca-diag" class="nota" style="margin-top:8px;line-height:1.7"></div></div>'+
     '<div class="card"><h3>🕘 Pontos de restauro</h3><p class="nota">O sistema guarda <b>um ponto por dia</b> (ao abrir) e <b>um antes de cada importação de torneio</b>. Se algo correr mal, escolhe a hora e clica em <b>Repor</b>. Ficam os últimos '+MAX_PONTOS+'.</p><button class="btn p" data-ca="pontoNovo">➕ Guardar um ponto agora</button><div id="ca-pontos" style="margin-top:10px"></div></div>'+
     '<div class="card"><h3>Descarregar</h3><p class="nota">'+D.atletas.length+' atletas · '+D.provas.length+' provas · '+nT+' torneio'+(nT===1?'':'s')+' livre'+(nT===1?'':'s')+'. Faz sempre antes de importar um torneio para uma jornada.</p><button class="btn p" data-ca="baixar">💾 Descarregar cópia</button></div>'+
