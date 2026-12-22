@@ -285,7 +285,7 @@ function viewAnual(){
   const sub='Campeonato de Vizela · Ranking anual';
   const lista=entradasRank().map(r=>({...r,pts:Number(r.totalPontos)||0,tac:soma(r.participacoes||[],'total'),n:(r.participacoes||[]).length})).filter(r=>r.n>0);
   lista.sort((a,b)=>b.pts-a.pts||a.tac-b.tac||a.nome.localeCompare(b.nome,'pt'));
-  if(!lista.length)return{sub,msg:'Ainda sem resultados.'};
+  if(!lista.length)return{sub,msg:avisoEpoca('vazia')};
   const cab=th('#','c')+th('Atleta')+th('Jornadas','c')+th('Pontos','r');
   const fn=(r,i)=>'<tr class="'+posCls(i).trim()+'"><td class="pos">'+(i+1)+'</td><td>'+linhaNome(D.atletas[r.id]?.clube,r.nome)+'</td><td class="c">'+r.n+'</td><td class="tot">'+r.pts+'</td></tr>';
   return{sub,slides:slidesDe(lista,cab,fn),info:infoRank()};
@@ -357,7 +357,7 @@ function viewNac(){
   if(!projetor()){const ops=nacOpcoes();
     if(!ops.length)return{sub:'Nacional '+epocaVer(),msg:avisoEpoca('vazia')};
     if(!ops.some(o=>o.chave===SEL.nac))SEL.nac=ops[0].chave}
-  const d=nacEscolhido();if(!d)return{msg:'Ainda sem resultados do Nacional.'};
+  const d=nacEscolhido();if(!d)return{msg:avisoEpoca('vazia')};
   const cats=d.categorias||{},vert=d.vertentes||{};
   const slides=ordenar(Object.keys(cats).filter(c=>(cats[c]||[]).length),CAT_NAC).map(cat=>{
     const at=cats[cat],disc=vert[cat]||'mini';
@@ -374,7 +374,7 @@ function viewNac(){
       return'<tr class="'+(posCls(i).trim()+(vz?' vzg':'')).trim()+'"><td class="pos">'+(a.rank||'–')+'</td><td>'+linhaNome(a.clube,a.nome,a.clube,!/vizelgolfe/i.test(a.clube||''))+'</td>'+cells+
         '<td class="r">'+(a.dnf?'<span class="chip nj">DNF</span>':'<span class="chip '+tc+'">'+(a.total||'–')+'</span>')+'</td><td class="c hm">'+(a.dnf?'':(a.completo?'✅':'⏳'))+'</td></tr>'}).join('');
     return{cat,html:tabela(cab,rows)}});
-  if(!slides.length)return{sub:'Nacional · '+(d.nome||'Prova Nacional'),msg:'Ainda sem resultados nesta prova.'};
+  if(!slides.length)return{sub:'Nacional · '+(d.nome||'Prova Nacional'),msg:avisoEpoca('vazia')};
   return{sub:'Nacional · '+(d.nome||'Prova Nacional'),slides,info:d.atualizadoEm?hora(d.atualizadoEm):''};
 }
 
@@ -541,7 +541,7 @@ function aplicar(){
     if(!projetor())guardaSep();
     garantir(SEL.ver,SEL.id);
     let v;if(!FS)v={msg:'Sem ligação à base de dados. Verifica a internet.'};
-    else v=foraDeEpoca()?{sub:'Época '+epocaVer(),msg:avisoEpoca('arquivo')}:SEL.ver==='vazio'?{msg:'<b>Sem resultados disponíveis de momento.</b>'}:SEL.ver==='taca'?viewTaca():SEL.ver==='nacional'?viewNac():SEL.ver==='livre'?viewLivre():SEL.ver==='prova'?viewProva(SEL.prova,SEL.vista):viewCamp();
+    else v=foraDeEpoca()?{sub:'Época '+epocaVer(),msg:avisoEpoca('arquivo')}:SEL.ver==='vazio'?{msg:avisoEpoca('vazia')}:SEL.ver==='taca'?viewTaca():SEL.ver==='nacional'?viewNac():SEL.ver==='livre'?viewLivre():SEL.ver==='prova'?viewProva(SEL.prova,SEL.vista):viewCamp();
     construirMenu();desenhar(v);sincronizarURL();
     {const ne=$('notaEpoca');if(ne)ne.textContent=(MODO_TV||CTRL.arquivoPublico)?'':'Época em curso '+epocaVer()+' · Os resultados de épocas anteriores encontram-se à guarda da Direção da Vizelgolfe'}
     if(seguir&&!MODO_TV)$('info').textContent=($('info').textContent?$('info').textContent+' · ':'')+'A seguir o projetor';
