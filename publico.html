@@ -2,6 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vizelgolfe — Resultados</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -235,7 +236,7 @@ function avisoEpoca(modo){const ep=epocaVer();
     f=modo==='arquivo'?'Neste espaço apresentam-se apenas os resultados da época em curso — <b>'+ep+'</b>.':'Os resultados de épocas anteriores encontram-se à guarda da Direção da Vizelgolfe.';
   return'<div class="arq"><div class="arq-k">'+k+'</div><div class="arq-t">'+t+'</div><div class="arq-l"></div><div class="arq-f">'+f+'</div></div>'}
 function foraDeEpoca(){   // ligação direta a uma prova de outra época (com o arquivo desligado)
-  if(projetor()||CTRL.arquivoPublico)return false;
+  if(seguir||CTRL.arquivoPublico)return false;
   if(SEL.ver==='prova'||(SEL.ver==='camp'&&SEL.prova&&SEL.prova!=='__anual__')){const x=listaProvas(true).find(q=>q.nome===SEL.prova);return !!x&&!provaNaEpoca(x)}
   if(SEL.ver==='livre'&&SEL.id){const it=CTRL.publicados.find(q=>q.id===SEL.id),a=it?anoPub(it):(anoDe(D.livre[SEL.id]?.meta?.data)||anoDeId(SEL.id));return !!a&&a!==epocaVer()}
   return false}
@@ -280,7 +281,7 @@ const infoRank=()=>D.rankHora?hora(D.rankHora):'';
 
 function viewAnual(){
   if(!D.rank)return{msg:D.erro.rank?'Não foi possível ler o Campeonato ('+esc(D.erro.rank)+').':'Ainda sem classificações do Campeonato.'};
-  if(!projetor()&&D.rankEpoca&&String(D.rankEpoca)!==String(epocaVer()))return{sub:'Campeonato de Vizela · Ranking anual '+epocaVer(),msg:avisoEpoca('vazia')};
+  if(!seguir&&D.rankEpoca&&String(D.rankEpoca)!==String(epocaVer()))return{sub:'Campeonato de Vizela · Ranking anual '+epocaVer(),msg:avisoEpoca('vazia')};
   const sub='Campeonato de Vizela · Ranking anual';
   const lista=entradasRank().map(r=>({...r,pts:Number(r.totalPontos)||0,tac:soma(r.participacoes||[],'total'),n:(r.participacoes||[]).length})).filter(r=>r.n>0);
   lista.sort((a,b)=>b.pts-a.pts||a.tac-b.tac||a.nome.localeCompare(b.nome,'pt'));
@@ -340,7 +341,7 @@ const viewCamp=()=>SEL.prova==='__anual__'?viewAnual():viewProva(SEL.prova,SEL.v
 /* ---------- Nacional (prova atual em «bangolfe», anteriores em «historico») ---------- */
 const anoNac=h=>parseInt(h&&h.ano)||anoDe(h&&h.atualizadoEm);
 function nacOpcoes(todas){
-  const d=D.nac||{},out=[],ok=h=>todas||projetor()||anoNac(h)===epocaVer();
+  const d=D.nac||{},out=[],ok=h=>todas||seguir||anoNac(h)===epocaVer();
   if(d.bangolfe&&ok(d.bangolfe))out.push({chave:'atual',nome:'Atual · '+(d.bangolfe.nome||'Prova Nacional')});
   Object.entries(d.historico||{}).sort((a,b)=>b[0].localeCompare(a[0])).forEach(([k,h])=>{
     if(d.bangolfe&&h.nome===d.bangolfe.nome&&String(h.ano)===String(d.bangolfe.ano))return;
